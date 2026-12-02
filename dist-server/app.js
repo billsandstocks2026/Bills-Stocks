@@ -60,7 +60,17 @@ export function createApp() {
             try {
                 const { prisma } = await import('./lib/prisma.js');
                 await prisma.$queryRaw `SELECT 1`;
-                res.json({ status: 'ok', service: 'bills-and-stocks-api', db: 'connected' });
+                const [plansCount, usersCount] = await Promise.all([
+                    prisma.plan.count(),
+                    prisma.user.count(),
+                ]);
+                res.json({
+                    status: 'ok',
+                    service: 'bills-and-stocks-api',
+                    db: 'connected',
+                    plansCount,
+                    usersCount,
+                });
             }
             catch (err) {
                 res.status(503).json({

@@ -18,6 +18,9 @@ function buildPoolSafeDatabaseUrl(): string | undefined {
   if (url.includes(':6543/') && !url.includes('pgbouncer=')) {
     url += (url.includes('?') ? '&' : '?') + 'pgbouncer=true';
   }
+  if (url.includes('supabase.com') && !url.includes('schema=')) {
+    url += (url.includes('?') ? '&' : '?') + 'schema=saas';
+  }
   if (!url.includes('connect_timeout=')) {
     url += (url.includes('?') ? '&' : '?') + 'connect_timeout=10';
   }

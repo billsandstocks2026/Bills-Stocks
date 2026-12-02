@@ -150,16 +150,11 @@ async function handleLogin(
     });
   } catch (err: any) {
     console.error('Login error:', err);
-    const msg = String(err?.message || '');
-    const isDb =
-      msg.includes("Can't reach database server") ||
-      msg.includes('Prisma') ||
-      msg.includes('MaxClientsInSessionMode') ||
-      String(err?.code || '').startsWith('P');
+    const rawMsg = String(err?.message || '').replace(/postgresql:\/\/[^\s]+/gi, '[redacted-db-url]');
+    const shortMsg = rawMsg.split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 220);
+    const code = err?.code || err?.name || 'ERR';
     res.status(503).json({
-      error: isDb
-        ? `Database connection error (${err?.code || 'DB'}): Check Vercel DATABASE_URL (use Supabase pooler port 6543 with ?pgbouncer=true&schema=saas).`
-        : 'Login failed due to a server error. Please try again.',
+      error: `Login error (${code}): ${shortMsg || 'Database or server failure'}`,
     });
   }
 }
