@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="bsGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="10" fill="url(#bsGrad)" />
+  <!-- Bill / Invoice icon -->
+  <path d="M12 9C12 7.89543 12.8954 7 14 7H27L36 16V39C36 40.1046 35.1046 41 34 41H14C12.8954 41 12 40.1046 12 39V9Z" fill="#FFFFFF" fill-opacity="0.15" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M27 7V16H36" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Stock bars -->
+  <rect x="16.5" y="27" width="3" height="9" rx="1.5" fill="#FFFFFF" />
+  <rect x="22.5" y="22" width="3" height="14" rx="1.5" fill="#FFFFFF" />
+  <rect x="28.5" y="18" width="3" height="18" rx="1.5" fill="#93C5FD" />
+  <path d="M17 24L23.5 18L29.5 15L33 11" stroke="#BFDBFE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
