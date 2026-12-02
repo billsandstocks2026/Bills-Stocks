@@ -2,15 +2,30 @@ import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
+function buildPoolSafeDatabaseUrl(): string | undefined {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) return undefined;
+  let url = raw.trim();
+  if (url.includes('pooler.supabase.com') && !url.includes('connection_limit=')) {
+    const limit = process.env.VERCEL ? '1' : '3';
+    url += (url.includes('?') ? '&' : '?') + `connection_limit=${limit}`;
+  }
+  if (url.includes(':6543/') && !url.includes('pgbouncer=')) {
+    url += (url.includes('?') ? '&' : '?') + 'pgbouncer=true';
+  }
+  return url;
+}
+
+const poolSafeUrl = buildPoolSafeDatabaseUrl();
+
 export const prisma =
   globalForPrisma.prisma ||
   new PrismaClient({
+    ...(poolSafeUrl ? { datasources: { db: { url: poolSafeUrl } } } : {}),
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   });
 
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
-}
+globalForPrisma.prisma = prisma;
 
 /**
  * Single tenant-isolation query layer.

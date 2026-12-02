@@ -31,9 +31,13 @@ import {
   Menu,
   Receipt,
   RefreshCw,
+  Mail,
+  Phone,
+  MapPin,
 } from 'lucide-react';
 import { VnaLogo } from '@/components/VnaLogo';
 import { useAuth } from '@/features/auth/AuthContext';
+import { ZEONY_DETAILS } from '@/features/legal/LegalPages';
 import { PUBLIC_CATEGORIES, PUBLIC_PLANS } from './catalog';
 
 import { API_BASE } from '@/lib/apiClient';
@@ -288,7 +292,7 @@ export const LandingPage: React.FC = () => {
   const fmtLimit = (val: string) => (val === '-1' || val === 'Unlimited' ? 'Unlimited' : val);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 flex flex-col selection:bg-blue-600 selection:text-white">
       {/* Sticky Glass Navbar */}
       <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -296,13 +300,13 @@ export const LandingPage: React.FC = () => {
             <VnaLogo size="sm" />
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             <a href="#about" className="hover:text-blue-600 transition-colors">About</a>
             <a href="#showcase" className="hover:text-blue-600 transition-colors">Live Tour</a>
             <a href="#features" className="hover:text-blue-600 transition-colors">Modules</a>
             <a href="#categories" className="hover:text-blue-600 transition-colors">Industries</a>
-            <a href="#plans" className="hover:text-blue-600 transition-colors">Plans</a>
-            <a href="#faq" className="hover:text-blue-600 transition-colors">FAQ</a>
+            <a href="#plans" className="hover:text-blue-600 transition-colors">Plans (INR)</a>
+            <a href="#contact" className="hover:text-blue-600 transition-colors">Contact Us</a>
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
@@ -356,12 +360,14 @@ export const LandingPage: React.FC = () => {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 text-sm font-medium animate-fade-up">
             <div className="grid grid-cols-2 gap-2 text-slate-700">
-              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-slate-50">About</a>
-              <a href="#showcase" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-slate-50">Live Tour</a>
-              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-slate-50">Modules</a>
-              <a href="#categories" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-slate-50">Industries</a>
-              <a href="#plans" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-slate-50">Plans</a>
-              <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-slate-50">FAQ</a>
+              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">About</a>
+              <a href="#showcase" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Live Tour</a>
+              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Modules</a>
+              <a href="#categories" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Industries</a>
+              <a href="#plans" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Plans (INR)</a>
+              <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Contact Us</Link>
+              <Link to="/terms" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Terms</Link>
+              <Link to="/refund-policy" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Refunds</Link>
             </div>
             <div className="flex gap-2 pt-2 border-t border-slate-100">
               {user ? (
@@ -483,7 +489,7 @@ export const LandingPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Today&apos;s Sales</div>
                   <div className="font-display text-lg font-extrabold text-slate-900 mt-0.5">₹48,920</div>
@@ -756,7 +762,7 @@ export const LandingPage: React.FC = () => {
 
         {/* Billing Cycle Toggle */}
         <div className="flex justify-center mb-10">
-          <div className="inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200 text-xs font-bold">
+          <div className="inline-flex flex-wrap justify-center p-1 rounded-xl bg-slate-200/70 border border-slate-200 text-xs font-bold gap-1">
             {(
               [
                 ['MONTHLY', 'Monthly'],
@@ -927,6 +933,58 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Contact Us Section (Zeony Technologies) */}
+      <section id="contact" className="py-14 sm:py-16 px-4 sm:px-6 bg-slate-50 border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">Contact Us</span>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+              Operated by {ZEONY_DETAILS.company}
+            </h2>
+            <p className="text-sm text-slate-500 mt-2">
+              All products &amp; subscriptions are priced in Indian Rupees (INR / ₹). Reach out for sales, onboarding, or billing support.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-start gap-3">
+              <MapPin size={20} className="text-blue-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Registered Office</div>
+                <div className="font-bold text-sm text-slate-900 mt-1">{ZEONY_DETAILS.company}</div>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{ZEONY_DETAILS.address}</p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-start gap-3">
+              <Mail size={20} className="text-blue-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Email &amp; Website</div>
+                <a href={`mailto:${ZEONY_DETAILS.email}`} className="font-bold text-sm text-blue-600 hover:underline mt-1 block">
+                  {ZEONY_DETAILS.email}
+                </a>
+                <a href={ZEONY_DETAILS.website} target="_blank" rel="noopener noreferrer" className="text-xs text-slate-600 hover:text-blue-600 mt-1 block">
+                  www.zeonytechnologies.com
+                </a>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs flex items-start gap-3 sm:col-span-2 lg:col-span-1">
+              <Phone size={20} className="text-blue-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Phone &amp; Support</div>
+                <a href="tel:+916382654365" className="font-bold text-sm text-slate-900 hover:text-blue-600 mt-1 block">
+                  {ZEONY_DETAILS.phone}
+                </a>
+                <Link to="/contact" className="text-xs font-semibold text-blue-600 hover:underline mt-1 inline-flex items-center gap-1">
+                  Open Contact Form <ArrowRight size={12} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Banner */}
       <section className="px-4 sm:px-6 py-16 bg-white">
         <div className="max-w-5xl mx-auto rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 p-8 sm:p-12 text-center space-y-5 shadow-2xl shadow-blue-600/20">
@@ -960,33 +1018,39 @@ export const LandingPage: React.FC = () => {
       <footer className="mt-auto py-10 px-4 sm:px-6 border-t border-slate-200 bg-slate-950 text-xs text-slate-400">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
           <div className="space-y-3 md:col-span-2">
-            <VnaLogo size="sm" />
+            <div className="inline-block rounded-xl bg-white/95 px-3 py-1.5">
+              <VnaLogo size="sm" />
+            </div>
             <p className="text-xs text-slate-400 max-w-md leading-relaxed">
-              Bills &amp; Stocks is an offline-first, category-adaptive GST billing, inventory, dispatch, and multi-branch management platform built for Indian businesses.
+              Bills &amp; Stocks is an offline-first, category-adaptive GST billing, inventory, dispatch, and multi-branch management platform by <strong>{ZEONY_DETAILS.company}</strong>. All plans &amp; services priced in INR (₹).
+            </p>
+            <p className="text-[11px] text-slate-500">
+              {ZEONY_DETAILS.address} • {ZEONY_DETAILS.phone} • {ZEONY_DETAILS.email}
             </p>
           </div>
           <div className="space-y-2">
             <div className="text-white font-semibold">Product</div>
             <div className="flex flex-col gap-1.5">
               <Link to="/website" className="hover:text-white transition-colors">Website Home</Link>
-              <Link to="/pricing" className="hover:text-white transition-colors">Plans &amp; Pricing</Link>
+              <Link to="/pricing" className="hover:text-white transition-colors">Plans &amp; Pricing (INR)</Link>
               <Link to="/signup" className="hover:text-white transition-colors">Start 14-Day Free Trial</Link>
               <Link to="/login" className="hover:text-white transition-colors">Business Login</Link>
             </div>
           </div>
           <div className="space-y-2">
-            <div className="text-white font-semibold">Legal &amp; Admin</div>
+            <div className="text-white font-semibold">Policies &amp; Support</div>
             <div className="flex flex-col gap-1.5">
-              <Link to="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+              <Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link>
+              <Link to="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link>
               <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-              <Link to="/refund-policy" className="hover:text-white transition-colors">Refund Policy</Link>
+              <Link to="/refund-policy" className="hover:text-white transition-colors">Refunds &amp; Cancellations</Link>
               <Link to="/superadmin/login" className="hover:text-white transition-colors">Platform Admin</Link>
             </div>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>© {new Date().getFullYear()} Bills &amp; Stocks. All rights reserved.</p>
-          <p>GST Ready • Offline-First POS • Cloud Multi-Tenant</p>
+        <div className="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+          <p>© {new Date().getFullYear()} {ZEONY_DETAILS.company} • Bills &amp; Stocks. All rights reserved.</p>
+          <p>GST Ready • INR (₹) Pricing • Cloud Multi-Tenant</p>
         </div>
       </footer>
     </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LifeBuoy, Send, Globe } from 'lucide-react';
+import { LifeBuoy, Send, Globe, Loader2 } from 'lucide-react';
 import { getAppLanguage, setAppLanguage, type AppLanguage } from '@/lib/i18n';
 
 import { API_BASE } from '@/lib/apiClient';
@@ -10,6 +10,7 @@ export const SupportHelpPage: React.FC = () => {
   const [message, setMessage] = useState('');
   const [tickets, setTickets] = useState<any[]>([]);
   const [notice, setNotice] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [lang, setLang] = useState<AppLanguage>(getAppLanguage);
 
   const loadTickets = async () => {
@@ -34,22 +35,28 @@ export const SupportHelpPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setNotice('');
     const token = localStorage.getItem('bs_access_token');
     if (!token) {
       setNotice('Ticket saved locally. Connect to the SaaS backend to sync with support.');
       return;
     }
-    const res = await fetch(`${API_BASE}/support/tickets`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ subject, priority, message }),
-    });
-    if (res.ok) {
-      setSubject('');
-      setMessage('');
-      setNotice('Support ticket submitted! Our team will respond shortly.');
-      loadTickets();
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/support/tickets`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ subject, priority, message }),
+      });
+      if (res.ok) {
+        setSubject('');
+        setMessage('');
+        setNotice('Support ticket submitted! Our team will respond shortly.');
+        loadTickets();
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -113,9 +120,11 @@ export const SupportHelpPage: React.FC = () => {
         />
         <button
           type="submit"
-          className="px-5 py-2.5 bg-accent hover:bg-accent-hover text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
+          disabled={submitting}
+          className="px-5 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg inline-flex items-center gap-1.5"
         >
-          <Send size={14} /> Submit Ticket
+          {submitting ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+          <span>{submitting ? 'Submitting...' : 'Submit Ticket'}</span>
         </button>
       </form>
 

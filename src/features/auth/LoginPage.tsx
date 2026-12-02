@@ -141,11 +141,12 @@ export const LoginPage: React.FC = () => {
               type="submit"
               variant="primary"
               fullWidth
-              disabled={loading}
+              loading={loading}
+              loadingText="Authenticating..."
               className="mt-2"
             >
               <UserCheck size={16} />
-              <span>{loading ? 'Authenticating...' : 'Sign In to Terminal'}</span>
+              <span>Sign In to Terminal</span>
             </Button>
 
             <div className="flex items-center justify-between text-xs pt-1">

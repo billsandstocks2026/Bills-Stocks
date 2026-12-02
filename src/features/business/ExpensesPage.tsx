@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, PlusCircle, Wallet } from 'lucide-react';
+import { Download, PlusCircle, Wallet, Loader2 } from 'lucide-react';
 import { exportToCsv } from '@/lib/csv';
 
 import { API_BASE } from '@/lib/apiClient';
@@ -11,6 +11,7 @@ export const ExpensesPage: React.FC = () => {
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
     const token = localStorage.getItem('bs_access_token');
@@ -60,19 +61,24 @@ export const ExpensesPage: React.FC = () => {
       return;
     }
 
-    const res = await fetch(`${API_BASE}/expenses`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ category, title: title.trim(), amount: num }),
-    });
-    if (!res.ok) {
-      const d = await res.json();
-      setError(d.error || 'Could not save expense');
-      return;
+    setSubmitting(true);
+    try {
+      const res = await fetch(`${API_BASE}/expenses`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ category, title: title.trim(), amount: num }),
+      });
+      if (!res.ok) {
+        const d = await res.json();
+        setError(d.error || 'Could not save expense');
+        return;
+      }
+      setTitle('');
+      setAmount('');
+      load();
+    } finally {
+      setSubmitting(false);
     }
-    setTitle('');
-    setAmount('');
-    load();
   };
 
   return (
@@ -141,9 +147,11 @@ export const ExpensesPage: React.FC = () => {
             />
             <button
               type="submit"
-              className="px-4 h-10 bg-accent hover:bg-accent-hover text-white rounded-lg text-xs font-semibold flex items-center gap-1 shrink-0"
+              disabled={submitting}
+              className="px-4 h-10 bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold flex items-center gap-1 shrink-0"
             >
-              <PlusCircle size={14} /> Add
+              {submitting ? <Loader2 size={14} className="animate-spin" /> : <PlusCircle size={14} />}
+              <span>{submitting ? 'Saving...' : 'Add'}</span>
             </button>
           </div>
         </div>

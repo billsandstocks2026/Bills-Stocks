@@ -37,6 +37,7 @@ export const UsersPage: React.FC = () => {
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   // Modal states
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -120,10 +121,13 @@ export const UsersPage: React.FC = () => {
   // 1. Create User
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!createData.full_name.trim() || !createData.email.trim() || !createData.password) {
       toast('Please fill all required fields', 'error');
       return;
     }
+    setSubmitting(true);
+    try {
 
     const cleanEmail = createData.email.trim().toLowerCase();
     const cleanName = createData.full_name.trim();
@@ -208,6 +212,9 @@ export const UsersPage: React.FC = () => {
     setIsCreateOpen(false);
     setCreateData({ full_name: '', email: '', password: '', role: 'staff', company_id: '' });
     loadProfiles();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Open Edit User Modal
@@ -226,11 +233,13 @@ export const UsersPage: React.FC = () => {
   // Save Edit User
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingUser) return;
+    if (!editingUser || submitting) return;
     if (!editFormData.full_name.trim()) {
       toast('Full name is required', 'error');
       return;
     }
+    setSubmitting(true);
+    try {
 
     const isSelf = editingUser.id === currentUser?.id;
     if (isSelf && editFormData.role !== 'admin') {
@@ -331,6 +340,9 @@ export const UsersPage: React.FC = () => {
     toast(`Successfully updated user ${updatedProfile.full_name}`, 'success');
     setEditingUser(null);
     loadProfiles();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // 2. Change Role
@@ -431,7 +443,9 @@ export const UsersPage: React.FC = () => {
   // 4. Reset Password
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetPwdUser || !newPassword) return;
+    if (!resetPwdUser || !newPassword || submitting) return;
+    setSubmitting(true);
+    try {
 
     const saasToken = localStorage.getItem('bs_access_token');
     if (saasToken && navigator.onLine) {
@@ -478,6 +492,9 @@ export const UsersPage: React.FC = () => {
     toast(`Password updated for ${resetPwdUser.full_name}`, 'success');
     setResetPwdUser(null);
     setNewPassword('');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -709,7 +726,7 @@ export const UsersPage: React.FC = () => {
             <Button type="button" variant="secondary" onClick={() => setIsCreateOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="primary" loading={submitting} loadingText="Creating...">
               Create User
             </Button>
           </div>
@@ -812,7 +829,7 @@ export const UsersPage: React.FC = () => {
               <Button type="button" variant="secondary" onClick={() => setEditingUser(null)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="primary" loading={submitting} loadingText="Saving...">
                 Save Changes
               </Button>
             </div>
@@ -877,7 +894,7 @@ export const UsersPage: React.FC = () => {
               <Button type="button" variant="secondary" size="sm" onClick={() => setResetPwdUser(null)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm">
+              <Button type="submit" variant="primary" size="sm" loading={submitting} loadingText="Saving...">
                 Save Password
               </Button>
             </div>

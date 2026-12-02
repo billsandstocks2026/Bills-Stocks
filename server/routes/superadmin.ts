@@ -401,16 +401,18 @@ superadminRouter.post('/plans', async (req: AuthenticatedRequest, res) => {
     },
   });
 
-  for (const [cycle, amountInr] of Object.entries(parsed.data.prices)) {
-    await prisma.planPrice.create({
-      data: { planId: plan.id, billingCycle: cycle as any, amountInr },
-    });
-  }
-  for (const [featureKey, featureValue] of Object.entries(parsed.data.features)) {
-    await prisma.planFeature.create({
-      data: { planId: plan.id, featureKey, featureValue: String(featureValue) },
-    });
-  }
+  await Promise.all([
+    ...Object.entries(parsed.data.prices).map(([cycle, amountInr]) =>
+      prisma.planPrice.create({
+        data: { planId: plan.id, billingCycle: cycle as any, amountInr },
+      })
+    ),
+    ...Object.entries(parsed.data.features).map(([featureKey, featureValue]) =>
+      prisma.planFeature.create({
+        data: { planId: plan.id, featureKey, featureValue: String(featureValue) },
+      })
+    ),
+  ]);
 
   await logSuperAdminAction(req, 'CREATE_PLAN', 'plan', plan.id, null, { code });
   const created = await prisma.plan.findUnique({
@@ -449,21 +451,22 @@ superadminRouter.put('/plans/:code', async (req: AuthenticatedRequest, res) => {
     },
   });
 
-  for (const [cycle, amountInr] of Object.entries(parsed.data.prices)) {
-    await prisma.planPrice.upsert({
-      where: { planId_billingCycle: { planId: plan.id, billingCycle: cycle as any } },
-      create: { planId: plan.id, billingCycle: cycle as any, amountInr },
-      update: { amountInr },
-    });
-  }
-
-  for (const [featureKey, featureValue] of Object.entries(parsed.data.features)) {
-    await prisma.planFeature.upsert({
-      where: { planId_featureKey: { planId: plan.id, featureKey } },
-      create: { planId: plan.id, featureKey, featureValue: String(featureValue) },
-      update: { featureValue: String(featureValue) },
-    });
-  }
+  await Promise.all([
+    ...Object.entries(parsed.data.prices).map(([cycle, amountInr]) =>
+      prisma.planPrice.upsert({
+        where: { planId_billingCycle: { planId: plan.id, billingCycle: cycle as any } },
+        create: { planId: plan.id, billingCycle: cycle as any, amountInr },
+        update: { amountInr },
+      })
+    ),
+    ...Object.entries(parsed.data.features).map(([featureKey, featureValue]) =>
+      prisma.planFeature.upsert({
+        where: { planId_featureKey: { planId: plan.id, featureKey } },
+        create: { planId: plan.id, featureKey, featureValue: String(featureValue) },
+        update: { featureValue: String(featureValue) },
+      })
+    ),
+  ]);
 
   await logSuperAdminAction(req, 'UPDATE_PLAN', 'plan', plan.id, null, { code });
   const updated = await prisma.plan.findUnique({

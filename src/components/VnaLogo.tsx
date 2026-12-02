@@ -11,12 +11,25 @@ export const VnaLogo: React.FC<VnaLogoProps> = ({
   size = 'md',
   showText = true,
   className = '',
+  imageClassName = '',
 }) => {
+  if (size === 'xl' && showText) {
+    return (
+      <div className={`inline-flex items-center justify-center rounded-2xl bg-white/95 px-4 py-2.5 shadow-sm border border-slate-200/70 select-none ${className}`}>
+        <img
+          src="/bills-stocks-logo.png"
+          alt="Bills & Stocks — Limitless Business"
+          className={`h-20 w-auto object-contain ${imageClassName}`}
+        />
+      </div>
+    );
+  }
+
   const iconSizes = {
-    sm: 28,
+    sm: 30,
     md: 36,
     lg: 44,
-    xl: 60,
+    xl: 56,
   };
 
   const textSizes = {
@@ -30,63 +43,28 @@ export const VnaLogo: React.FC<VnaLogoProps> = ({
 
   return (
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
-      {/* Modern Bills & Stocks Vector Emblem */}
       <div
-        className="shrink-0 flex items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-subtle border border-blue-500/20"
+        className="shrink-0 flex items-center justify-center rounded-lg bg-white p-1 shadow-xs border border-slate-200/80"
         style={{ width: px, height: px }}
       >
-        <svg
-          viewBox="0 0 32 32"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-3/5 h-3/5"
-        >
-          {/* Bill / Invoice */}
-          <path
-            d="M6 5C6 3.89543 6.89543 3 8 3H18L24 9V27C24 28.1046 23.1046 29 22 29H8C6.89543 29 6 28.1046 6 27V5Z"
-            fill="currentColor"
-            fillOpacity="0.2"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M18 3V9H24"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Stock Growth / Inventory Bars */}
-          <rect x="9" y="19" width="2" height="6" rx="1" fill="currentColor" />
-          <rect x="13" y="15" width="2" height="10" rx="1" fill="currentColor" />
-          <rect x="17" y="12" width="2" height="13" rx="1" fill="#93C5FD" />
-          <path
-            d="M9 16L13.5 12L17.5 10L21 7"
-            stroke="#BFDBFE"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <img
+          src="/bills-stocks-icon.png"
+          alt="Bills & Stocks"
+          className={`w-full h-full object-contain ${imageClassName}`}
+        />
       </div>
 
       {showText && (
         <div className="flex flex-col leading-none">
-          <div className="flex items-center gap-1.5">
-            <span className={`font-black tracking-tight text-text ${textSizes[size]}`}>
-              BILLS & STOCKS
-            </span>
-          </div>
-          <span className="text-[10px] uppercase font-bold text-accent tracking-widest mt-0.5">
-            Billing & Inventory
+          <span className={`font-display font-extrabold tracking-tight ${textSizes[size]}`}>
+            <span className="text-[#0A2E6E] dark:text-blue-400">Bills</span>
+            <span className="text-[#10A34A] dark:text-emerald-400">&amp;Stocks</span>
+          </span>
+          <span className="text-[9px] font-semibold text-text-muted tracking-[0.16em] uppercase mt-0.5">
+            LIMITLESS • BUSINESS
           </span>
         </div>
       )}
     </div>
   );
 };
-
-// Export semantic alias
-export const BillsStocksLogo = VnaLogo;
-export default VnaLogo;

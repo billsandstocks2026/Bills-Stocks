@@ -7,7 +7,7 @@ import { SignupWizardPage } from '@/features/auth/SignupWizardPage';
 import { ForgotPasswordPage, ResetPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { LandingPage } from '@/features/pricing/LandingPage';
 import { PricingPage } from '@/features/pricing/PricingPage';
-import { TermsPage, PrivacyPage, RefundPolicyPage } from '@/features/legal/LegalPages';
+import { TermsPage, PrivacyPage, RefundPolicyPage, ContactPage } from '@/features/legal/LegalPages';
 import { SuperAdminLoginPage } from '@/features/super-admin/SuperAdminLoginPage';
 
 const SuperAdminPortal = lazy(() =>
@@ -176,9 +176,11 @@ export const AppRoutes: React.FC = () => {
       <Route path="/signup" element={<SignupWizardPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/contact" element={<ContactPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/refund-policy" element={<RefundPolicyPage />} />
+      <Route path="/refunds" element={<RefundPolicyPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/superadmin/login" element={<SuperAdminLoginPage />} />
       <Route
