@@ -42,6 +42,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.removeItem(SESSION_STORAGE_KEY);
           localStorage.removeItem('bs_superadmin_token');
           localStorage.removeItem('bs_superadmin_user');
+          for (const key of Object.keys(localStorage)) {
+            if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+              localStorage.removeItem(key);
+            }
+          }
         }
 
         // 0. If logged in via SaaS backend JWT in this session, restore session immediately
