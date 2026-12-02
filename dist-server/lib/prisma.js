@@ -11,7 +11,7 @@ function buildPoolSafeDatabaseUrl() {
         url = url.replace('pooler.supabase.com:5432/', 'pooler.supabase.com:6543/');
     }
     if (url.includes('pooler.supabase.com') && !url.includes('connection_limit=')) {
-        const limit = process.env.VERCEL ? '1' : '3';
+        const limit = url.includes(':6543/') ? (process.env.VERCEL ? '5' : '10') : (process.env.VERCEL ? '1' : '3');
         url += (url.includes('?') ? '&' : '?') + `connection_limit=${limit}`;
     }
     if (url.includes(':6543/') && !url.includes('pgbouncer=')) {

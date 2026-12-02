@@ -133,16 +133,7 @@ const MODULE_DETAILS: { key: string; label: string; desc: string }[] = [
   { key: 'companies', label: 'Multi-Company', desc: 'Manage multiple branches / GSTINs under one tenant' },
 ];
 
-const SAMPLE_REVENUE_SERIES = [
-  { month: 'Jul', revenue: 42000 },
-  { month: 'Aug', revenue: 51000 },
-  { month: 'Sep', revenue: 64000 },
-  { month: 'Oct', revenue: 72000 },
-  { month: 'Nov', revenue: 89000 },
-  { month: 'Dec', revenue: 105000 },
-];
-
-const PIE_COLORS = ['#6366F1', '#10B981', '#F59E0B'];
+const PIE_COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EC4899', '#06B6D4'];
 
 export const SuperAdminPortal: React.FC = () => {
   const navigate = useNavigate();
@@ -789,39 +780,47 @@ export const SuperAdminPortal: React.FC = () => {
                 <div className={`lg:col-span-2 p-5 rounded-xl border ${cardCls}`}>
                   <h2 className="text-sm font-bold mb-4">Revenue Trend (Last 6 Months)</h2>
                   <div className="h-60">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={SAMPLE_REVENUE_SERIES}>
-                        <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} />
-                        <YAxis stroke="#94a3b8" fontSize={11} />
-                        <Tooltip />
-                        <Area type="monotone" dataKey="revenue" stroke="#6366f1" fill="#6366f1" fillOpacity={0.2} />
-                      </AreaChart>
-                    </ResponsiveContainer>
+                    {(dashboardData?.revenueSeries || []).length > 0 ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={dashboardData.revenueSeries}>
+                          <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} />
+                          <YAxis stroke="#94a3b8" fontSize={11} />
+                          <Tooltip />
+                          <Area type="monotone" dataKey="revenue" stroke="#6366f1" fill="#6366f1" fillOpacity={0.2} />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-xs text-slate-400">
+                        No payment revenue recorded yet
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className={`p-5 rounded-xl border ${cardCls}`}>
                   <h2 className="text-sm font-bold mb-4">Plan Distribution</h2>
                   <div className="h-60">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={[
-                            { name: 'Starter', value: 35 },
-                            { name: 'Business', value: 50 },
-                            { name: 'Enterprise', value: 15 },
-                          ]}
-                          dataKey="value"
-                          innerRadius={48}
-                          outerRadius={78}
-                        >
-                          {PIE_COLORS.map((c, idx) => (
-                            <Cell key={idx} fill={c} />
-                          ))}
-                        </Pie>
-                        <Tooltip />
-                      </PieChart>
-                    </ResponsiveContainer>
+                    {(dashboardData?.planDistribution || []).length > 0 ? (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={dashboardData.planDistribution}
+                            dataKey="value"
+                            innerRadius={48}
+                            outerRadius={78}
+                          >
+                            {(dashboardData.planDistribution || []).map((_: any, idx: number) => (
+                              <Cell key={idx} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-full flex items-center justify-center text-xs text-slate-400">
+                        No subscriptions recorded yet
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

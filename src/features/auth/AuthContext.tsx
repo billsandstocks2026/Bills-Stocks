@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Profile, UserRole } from '@/types';
 import { supabase, isConfigured } from '@/lib/supabase';
-import { db, initLocalDatabase } from '@/db';
+import { db } from '@/db';
 import { bootstrapTenantWorkspace } from '@/lib/tenantBootstrap';
 
 import { API_BASE } from '@/lib/apiClient';
@@ -193,124 +193,52 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const findLocalProfile = async (emailToFind: string) => {
-    let allProfiles = await db.profiles.toArray();
-    if (allProfiles.length === 0) {
-      await initLocalDatabase();
-      allProfiles = await db.profiles.toArray();
-    }
-    const clean = emailToFind.trim().toLowerCase();
-    const found = allProfiles.find(
-      (p) =>
-        (p.email && p.email.toLowerCase() === clean) ||
-        (clean === 'admin' && p.role === 'admin') ||
-        (clean === 'staff' && p.role === 'staff') ||
-        (clean === 'dispatcher' && p.role === 'dispatcher') ||
-        (clean === 'dispatch' && p.role === 'dispatcher') ||
-        (clean === 'admin@billsandstocks.com' && p.role === 'admin') ||
-        (clean === 'staff@billsandstocks.com' && p.role === 'staff') ||
-        (clean === 'dispatcher@billsandstocks.com' && p.role === 'dispatcher')
-    );
-    if (found) return found;
-
-    // Direct fallback for standard Bills & Stocks accounts if not in Dexie yet
-    if (clean === 'admin@billsandstocks.com' || clean === 'admin') {
-      const adminProfile: Profile = {
-        id: '00000000-0000-0000-0000-000000000001',
-        full_name: 'Bills & Stocks Admin',
-        email: 'admin@billsandstocks.com',
-        role: 'admin',
-        is_active: true,
-      };
-      await db.profiles.put(adminProfile);
-      return adminProfile;
-    }
-    if (clean === 'staff@billsandstocks.com' || clean === 'staff') {
-      const staffProfile: Profile = {
-        id: '00000000-0000-0000-0000-000000000002',
-        full_name: 'Bills & Stocks Staff',
-        email: 'staff@billsandstocks.com',
-        role: 'staff',
-        is_active: true,
-      };
-      await db.profiles.put(staffProfile);
-      return staffProfile;
-    }
-    return undefined;
-  };
-
   const login = async (email: string, password: string): Promise<{ error?: string; user?: Profile }> => {
     const trimmedEmail = email.trim().toLowerCase();
-    const isLocalDemoAccount =
-      trimmedEmail.endsWith('.local') ||
-      trimmedEmail === 'admin' ||
-      trimmedEmail === 'staff' ||
-      trimmedEmail === 'dispatcher' ||
-      trimmedEmail === 'dispatch';
 
-    const knownBSPasswords = ['Admin@12345', 'Staff@12345', 'Dispatch@12345', 'Admin@123'];
+    if (!navigator.onLine) {
+      return { error: 'Internet connection is required to sign in.' };
+    }
 
-    // In offline mode, if Supabase is not configured, or if logging in with local demo credentials
-    if (!isConfigured || !navigator.onLine || isLocalDemoAccount) {
-      const localProfile = await findLocalProfile(trimmedEmail);
-      if (localProfile) {
-        if (!localProfile.is_active) {
-          return { error: 'This user account is deactivated. Contact an administrator.' };
-        }
-        setUser(localProfile);
-        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
-        return { user: localProfile };
-      }
-      if (isLocalDemoAccount) {
-        return {
-          error:
-            'Account not found. Use "admin@billsandstocks.com" (password: Admin@12345) or "staff@billsandstocks.com".',
+    // 0. Try Multi-Tenant SaaS Backend Login first (for registered tenants)
+    try {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: trimmedEmail, password }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const saasProfile: Profile = {
+          id: data.user.id,
+          full_name: data.user.fullName,
+          email: data.user.email,
+          role: mapSaasRoleToLegacy(data.user.role),
+          is_active: true,
         };
-      }
-    }
-
-    // Pre-check: if Supabase is configured but we can verify the user is offline/unreachable,
-    // fall back to local login for known Bills & Stocks accounts before making the API call
-    if (isConfigured && knownBSPasswords.includes(password)) {
-      const localProfile = await findLocalProfile(trimmedEmail);
-      if (localProfile && localProfile.is_active && !navigator.onLine) {
-        setUser(localProfile);
-        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
-        return { user: localProfile };
-      }
-    }
-
-    // 0. Try Multi-Tenant SaaS Backend Login first (for tenants created via /signup)
-    if (navigator.onLine && !isLocalDemoAccount) {
-      try {
-        const res = await fetch(`${API_BASE}/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ email: trimmedEmail, password }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const saasProfile: Profile = {
-            id: data.user.id,
-            full_name: data.user.fullName,
-            email: data.user.email,
-            role: mapSaasRoleToLegacy(data.user.role),
-            is_active: true,
-          };
-          sessionStorage.setItem('bs_access_token', data.accessToken);
-          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(saasProfile));
-          if (isConfigured) {
-            await supabase.auth.signOut().catch(() => {});
-          }
-          await db.profiles.put(saasProfile);
-          await bootstrapTenantWorkspace(data.accessToken);
-          setUser(saasProfile);
-          return { user: saasProfile };
+        sessionStorage.setItem('bs_access_token', data.accessToken);
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(saasProfile));
+        if (isConfigured) {
+          await supabase.auth.signOut().catch(() => {});
         }
-      } catch {
-        // Fall through to Supabase / local offline login if API is unreachable
+        await db.profiles.put(saasProfile);
+        await bootstrapTenantWorkspace(data.accessToken);
+        setUser(saasProfile);
+        return { user: saasProfile };
       }
+      if (res.status === 401 || res.status === 403 || res.status === 400) {
+        const errData = await res.json().catch(() => ({}));
+        if (!isConfigured) {
+          return { error: errData?.error || 'Invalid email or password' };
+        }
+      }
+    } catch {
+      // Fall through to Supabase auth if configured
+    }
+
+    if (!isConfigured) {
+      return { error: 'Invalid email or password, or account not registered.' };
     }
 
     try {
@@ -320,7 +248,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (authError || !authData.user) {
-        // Translate raw Supabase/network errors into user-friendly messages
         const rawMsg = authError?.message || '';
         const isNetworkOrPathError =
           rawMsg.includes('Invalid path') ||
@@ -329,25 +256,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           rawMsg.includes('invalid_grant') ||
           rawMsg.includes('CORS');
 
-        // Fallback to local profile for known Bills & Stocks credentials
-        const localProfile = await findLocalProfile(trimmedEmail);
-        if (
-          localProfile &&
-          localProfile.is_active &&
-          (password === 'Admin@12345' ||
-            password === 'Staff@12345' ||
-            password === 'Dispatch@12345' ||
-            password === 'Admin@123')
-        ) {
-          setUser(localProfile);
-          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
-          return { user: localProfile };
-        }
-
         if (isNetworkOrPathError) {
           return {
             error:
-              'Cannot connect to cloud database. Please run the SQL setup script in Supabase, or contact your administrator.',
+              'Cannot connect to cloud database. Please check your connection or contact your administrator.',
           };
         }
         return { error: rawMsg || 'Invalid email or password' };

@@ -115,11 +115,14 @@ class SyncService {
    */
   public async triggerSync(): Promise<void> {
     if (this.isProcessing || !navigator.onLine) return;
-    // In Multi-Tenant SaaS mode, data is hydrated per-tenant from /api/tenant/bootstrap
-    if (typeof window !== 'undefined' && sessionStorage.getItem('bs_access_token')) {
-      this.currentStatus.state = 'online';
-      this.notify();
-      return;
+    // Never sync or auto-authenticate on Super Admin routes or when unauthenticated
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname.startsWith('/superadmin')) return;
+      if (sessionStorage.getItem('bs_access_token')) {
+        this.currentStatus.state = 'online';
+        this.notify();
+        return;
+      }
     }
     this.isProcessing = true;
     this.currentStatus.state = 'syncing';
@@ -127,18 +130,11 @@ class SyncService {
 
     try {
       if (isConfigured) {
-        let { data: { session } } = await supabase.auth.getSession();
+        const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
-          // Auto-authenticate with terminal credentials if session is not active
-          try {
-            let { data: authData } = await supabase.auth.signInWithPassword({
-              email: 'admin@billsandstocks.com',
-              password: 'Admin@12345',
-            });
-            session = authData?.session || null;
-          } catch (loginErr) {
-            console.warn('Auto cloud authentication notice:', loginErr);
-          }
+          this.currentStatus.state = 'online';
+          this.notify();
+          return;
         }
 
         // Reconcile un-queued local Dexie records first so nothing is left behind

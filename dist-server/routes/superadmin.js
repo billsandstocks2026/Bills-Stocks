@@ -27,49 +27,56 @@ async function logSuperAdminAction(req, action, entity, entityId, tenantId, meta
 }
 // 1. Dashboard KPIs & Charts
 superadminRouter.get('/dashboard', async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     const now = new Date();
     const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const [totalTenants, activeTenants, trialTenants, expiredTenants, churnedTenants, todaySignups, failedPayments, monthPayments, expiringTrials, recentSignups, recentPayments, openTickets, activeSubs,] = await Promise.all([
-        prisma.tenant.count({ where: { deletedAt: null } }),
-        prisma.tenant.count({ where: { status: 'ACTIVE', deletedAt: null } }),
-        prisma.tenant.count({ where: { status: 'TRIALING', deletedAt: null } }),
-        prisma.tenant.count({ where: { status: 'EXPIRED', deletedAt: null } }),
-        prisma.tenant.count({ where: { status: 'CANCELLED', deletedAt: null } }),
-        prisma.tenant.count({ where: { createdAt: { gte: startOfToday }, deletedAt: null } }),
-        prisma.payment.count({ where: { status: 'FAILED' } }),
-        prisma.payment.aggregate({
-            where: { status: 'SUCCESS', paidAt: { gte: startOfMonth } },
-            _sum: { amountTotal: true },
-        }),
-        prisma.tenant.findMany({
-            where: { status: 'TRIALING', trialEnd: { lte: in7Days, gte: now }, deletedAt: null },
-            take: 10,
-            orderBy: { trialEnd: 'asc' },
-        }),
-        prisma.tenant.findMany({
-            where: { deletedAt: null },
-            take: 10,
-            orderBy: { createdAt: 'desc' },
-            include: { category: true },
-        }),
-        prisma.payment.findMany({
-            take: 10,
-            orderBy: { createdAt: 'desc' },
-            include: { tenant: { select: { name: true } } },
-        }),
-        prisma.supportTicket.findMany({
-            where: { status: { in: ['OPEN', 'IN_PROGRESS'] } },
-            take: 10,
-            orderBy: { createdAt: 'desc' },
-            include: { tenant: { select: { name: true } } },
-        }),
-        prisma.subscription.findMany({
-            where: { status: 'ACTIVE' },
-            include: { plan: { include: { prices: true } } },
-        }),
-    ]);
+    const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    const totalTenants = await prisma.tenant.count({ where: { deletedAt: null } });
+    const activeTenants = await prisma.tenant.count({ where: { status: 'ACTIVE', deletedAt: null } });
+    const trialTenants = await prisma.tenant.count({ where: { status: 'TRIALING', deletedAt: null } });
+    const expiredTenants = await prisma.tenant.count({ where: { status: 'EXPIRED', deletedAt: null } });
+    const churnedTenants = await prisma.tenant.count({ where: { status: 'CANCELLED', deletedAt: null } });
+    const todaySignups = await prisma.tenant.count({ where: { createdAt: { gte: startOfToday }, deletedAt: null } });
+    const failedPayments = await prisma.payment.count({ where: { status: 'FAILED' } });
+    const monthPayments = await prisma.payment.aggregate({
+        where: { status: 'SUCCESS', paidAt: { gte: startOfMonth } },
+        _sum: { amountTotal: true },
+    });
+    const expiringTrials = await prisma.tenant.findMany({
+        where: { status: 'TRIALING', trialEnd: { lte: in7Days, gte: now }, deletedAt: null },
+        take: 10,
+        orderBy: { trialEnd: 'asc' },
+    });
+    const recentSignups = await prisma.tenant.findMany({
+        where: { deletedAt: null },
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        include: { category: true },
+    });
+    const recentPayments = await prisma.payment.findMany({
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        include: { tenant: { select: { name: true } } },
+    });
+    const openTickets = await prisma.supportTicket.findMany({
+        where: { status: { in: ['OPEN', 'IN_PROGRESS'] } },
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        include: { tenant: { select: { name: true } } },
+    });
+    const activeSubs = await prisma.subscription.findMany({
+        where: { status: 'ACTIVE' },
+        include: { plan: { include: { prices: true } } },
+    });
+    const allSubs = await prisma.subscription.findMany({
+        include: { plan: { select: { name: true } } },
+    });
+    const sixMonthPayments = await prisma.payment.findMany({
+        where: { status: 'SUCCESS', paidAt: { gte: sixMonthsAgo } },
+        select: { amountTotal: true, paidAt: true, createdAt: true },
+    });
     let mrr = 0;
     for (const s of activeSubs) {
         const priceRow = s.plan.prices.find((p) => p.billingCycle === s.billingCycle);
@@ -79,6 +86,32 @@ superadminRouter.get('/dashboard', async (_req, res) => {
         else if (s.billingCycle === 'YEARLY')
             mrr += amt / 12;
     }
+    // Real 6-month revenue trend
+    const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const revenueBuckets = new Map();
+    for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${d.getMonth()}`;
+        revenueBuckets.set(key, 0);
+    }
+    for (const p of sixMonthPayments) {
+        const dt = p.paidAt || p.createdAt;
+        const key = `${dt.getFullYear()}-${dt.getMonth()}`;
+        if (revenueBuckets.has(key)) {
+            revenueBuckets.set(key, (revenueBuckets.get(key) || 0) + Number(p.amountTotal || 0));
+        }
+    }
+    const revenueSeries = Array.from(revenueBuckets.entries()).map(([key, revenue]) => {
+        const monthIdx = Number(key.split('-')[1]);
+        return { month: monthLabels[monthIdx], revenue: Math.round(revenue) };
+    });
+    // Real plan distribution
+    const planCounts = new Map();
+    for (const s of allSubs) {
+        const pname = s.plan?.name || 'Other';
+        planCounts.set(pname, (planCounts.get(pname) || 0) + 1);
+    }
+    const planDistribution = Array.from(planCounts.entries()).map(([name, value]) => ({ name, value }));
     res.json({
         kpis: {
             totalTenants,
@@ -92,6 +125,8 @@ superadminRouter.get('/dashboard', async (_req, res) => {
             arr: Math.round(mrr * 12),
             revenueThisMonth: Number(monthPayments._sum.amountTotal || 0),
         },
+        revenueSeries,
+        planDistribution,
         expiringTrials,
         recentSignups,
         recentPayments,
