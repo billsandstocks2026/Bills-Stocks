@@ -36,7 +36,7 @@ import { VnaLogo } from '@/components/VnaLogo';
 import { useAuth } from '@/features/auth/AuthContext';
 import { PUBLIC_CATEGORIES, PUBLIC_PLANS } from './catalog';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 const CATEGORY_ICON_MAP: Record<string, React.ReactNode> = {
   Store: <Store size={20} />,

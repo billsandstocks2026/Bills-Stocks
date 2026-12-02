@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Download, PlusCircle, Wallet } from 'lucide-react';
 import { exportToCsv } from '@/lib/csv';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 export const ExpensesPage: React.FC = () => {
   const [expenses, setExpenses] = useState<any[]>([]);

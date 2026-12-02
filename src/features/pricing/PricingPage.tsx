@@ -4,7 +4,7 @@ import { Check, Minus, ArrowRight } from 'lucide-react';
 import { VnaLogo } from '@/components/VnaLogo';
 import { PUBLIC_PLANS, type BillingMode } from './catalog';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 function toPricingPlan(raw: any) {
   const priceMap: Record<string, number> = Array.isArray(raw.prices)

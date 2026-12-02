@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, Lock, Mail, KeyRound } from 'lucide-react';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 export const SuperAdminLoginPage: React.FC = () => {
   const [email, setEmail] = useState('');

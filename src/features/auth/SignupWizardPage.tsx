@@ -39,7 +39,7 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   SlidersHorizontal: <SlidersHorizontal size={22} />,
 };
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 export const SignupWizardPage: React.FC = () => {
   const [searchParams] = useSearchParams();

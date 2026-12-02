@@ -5,7 +5,7 @@ import { useSubscription } from './SubscriptionContext';
 import { PUBLIC_PLANS, type BillingMode } from '@/features/pricing/catalog';
 import { apiFetch } from '@/lib/apiClient';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 async function loadCashfreeSdk(): Promise<any> {
   if ((window as any).Cashfree) return (window as any).Cashfree;

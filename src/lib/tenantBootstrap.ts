@@ -1,6 +1,6 @@
 import { db } from '@/db';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 /**
  * Hydrates local Dexie (IndexedDB) workspace with the logged-in SaaS tenant's

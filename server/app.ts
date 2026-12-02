@@ -29,7 +29,12 @@ export function createApp() {
                 origin
               )
           );
-        if (!origin || env.CORS_ORIGIN.includes(origin) || isDevLocalOrigin) {
+        const isVercelOrigin = Boolean(
+          origin &&
+            (origin.endsWith('.vercel.app') ||
+              (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`))
+        );
+        if (!origin || env.CORS_ORIGIN.includes(origin) || isDevLocalOrigin || isVercelOrigin) {
           callback(null, true);
         } else {
           callback(new Error('Not allowed by CORS'));

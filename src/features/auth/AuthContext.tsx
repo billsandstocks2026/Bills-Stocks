@@ -4,7 +4,7 @@ import { supabase, isConfigured } from '@/lib/supabase';
 import { db, initLocalDatabase } from '@/db';
 import { bootstrapTenantWorkspace } from '@/lib/tenantBootstrap';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 function mapSaasRoleToLegacy(role: string): UserRole {
   const upper = (role || '').toUpperCase();

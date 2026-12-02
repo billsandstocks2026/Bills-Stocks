@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LifeBuoy, Send, Globe } from 'lucide-react';
 import { getAppLanguage, setAppLanguage, type AppLanguage } from '@/lib/i18n';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 export const SupportHelpPage: React.FC = () => {
   const [subject, setSubject] = useState('');

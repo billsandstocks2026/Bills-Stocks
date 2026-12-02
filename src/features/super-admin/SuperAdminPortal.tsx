@@ -56,7 +56,7 @@ import {
 import { PUBLIC_CATEGORIES, PUBLIC_PLANS } from '@/features/pricing/catalog';
 import { exportToCsv } from '@/lib/csv';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000/api';
+import { API_BASE } from '@/lib/apiClient';
 
 type SuperPage =
   | 'dashboard'
