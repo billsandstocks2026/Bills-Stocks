@@ -75,7 +75,7 @@ export const PricingPage: React.FC = () => {
   const [plans, setPlans] = useState(() => PUBLIC_PLANS);
 
   useEffect(() => {
-    fetch(`${API_BASE}/public/plans`)
+    fetch(`${API_BASE}/public/plans?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.plans?.length) setPlans(d.plans.map(toPricingPlan));

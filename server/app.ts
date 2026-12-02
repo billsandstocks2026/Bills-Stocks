@@ -61,7 +61,32 @@ export function createApp() {
     legacyHeaders: false,
   });
 
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (req, res) => {
+    if (req.query.db === '1') {
+      if (!process.env.DATABASE_URL) {
+        res.status(503).json({
+          status: 'error',
+          service: 'bills-and-stocks-api',
+          db: 'missing_database_url',
+          message: 'DATABASE_URL is not configured in server environment variables.',
+        });
+        return;
+      }
+      try {
+        const { prisma } = await import('./lib/prisma.js');
+        await prisma.$queryRaw`SELECT 1`;
+        res.json({ status: 'ok', service: 'bills-and-stocks-api', db: 'connected' });
+      } catch (err: any) {
+        res.status(503).json({
+          status: 'error',
+          service: 'bills-and-stocks-api',
+          db: 'connection_failed',
+          code: err?.code || null,
+          message: String(err?.message || 'Database connection failed').slice(0, 300),
+        });
+      }
+      return;
+    }
     res.json({ status: 'ok', service: 'bills-and-stocks-api' });
   });
 
@@ -77,9 +102,27 @@ export function createApp() {
 
   app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
     console.error('Unhandled server error:', err);
-    res.status(err?.status || 500).json({
-      error: env.NODE_ENV === 'production' ? 'Internal server error' : err?.message || 'Server error',
-    });
+    const rawMsg = String(err?.message || '');
+    const isDbError =
+      !process.env.DATABASE_URL ||
+      rawMsg.includes("Can't reach database server") ||
+      rawMsg.includes('Prisma') ||
+      rawMsg.includes('MaxClientsInSessionMode') ||
+      rawMsg.includes('P1001') ||
+      rawMsg.includes('P1002') ||
+      rawMsg.includes('P2021') ||
+      rawMsg.includes('P2024') ||
+      String(err?.code || '').startsWith('P');
+
+    const safeError = !process.env.DATABASE_URL
+      ? 'DATABASE_URL is not configured on the server. Add it in Vercel Environment Variables.'
+      : isDbError
+      ? `Database error (${err?.code || 'DB'}): Unable to connect or query database. Check Vercel DATABASE_URL (use Supabase pooler port 6543 with ?pgbouncer=true&schema=saas).`
+      : env.NODE_ENV === 'production'
+      ? 'Internal server error'
+      : rawMsg || 'Server error';
+
+    res.status(err?.status || (isDbError ? 503 : 500)).json({ error: safeError });
   });
 
   return app;

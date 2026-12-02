@@ -360,6 +360,7 @@ const planPayloadSchema = z.object({
 });
 
 superadminRouter.get('/plans', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   await ensurePlansSeeded();
   const dbPlans = await prisma.plan.findMany({
     include: { prices: true, features: true },
@@ -389,37 +390,45 @@ superadminRouter.post('/plans', async (req: AuthenticatedRequest, res) => {
     return;
   }
 
-  const plan = await prisma.plan.create({
-    data: {
-      code,
-      name: parsed.data.name.trim(),
-      description: parsed.data.description,
-      isPopular: parsed.data.isPopular,
-      isActive: parsed.data.isActive,
-      sortOrder: parsed.data.sortOrder,
-      gstPercent: parsed.data.gstPercent,
-    },
-  });
+  try {
+    const plan = await prisma.plan.create({
+      data: {
+        code,
+        name: parsed.data.name.trim(),
+        description: parsed.data.description,
+        isPopular: parsed.data.isPopular,
+        isActive: parsed.data.isActive,
+        sortOrder: parsed.data.sortOrder,
+        gstPercent: parsed.data.gstPercent,
+      },
+    });
 
-  await Promise.all([
-    ...Object.entries(parsed.data.prices).map(([cycle, amountInr]) =>
-      prisma.planPrice.create({
-        data: { planId: plan.id, billingCycle: cycle as any, amountInr },
-      })
-    ),
-    ...Object.entries(parsed.data.features).map(([featureKey, featureValue]) =>
-      prisma.planFeature.create({
-        data: { planId: plan.id, featureKey, featureValue: String(featureValue) },
-      })
-    ),
-  ]);
+    await prisma.planPrice.createMany({
+      data: Object.entries(parsed.data.prices).map(([cycle, amountInr]) => ({
+        planId: plan.id,
+        billingCycle: cycle as any,
+        amountInr,
+      })),
+    });
 
-  await logSuperAdminAction(req, 'CREATE_PLAN', 'plan', plan.id, null, { code });
-  const created = await prisma.plan.findUnique({
-    where: { id: plan.id },
-    include: { prices: true, features: true },
-  });
-  res.status(201).json({ plan: created });
+    await prisma.planFeature.createMany({
+      data: Object.entries(parsed.data.features).map(([featureKey, featureValue]) => ({
+        planId: plan.id,
+        featureKey,
+        featureValue: String(featureValue),
+      })),
+    });
+
+    await logSuperAdminAction(req, 'CREATE_PLAN', 'plan', plan.id, null, { code });
+    const created = await prisma.plan.findUnique({
+      where: { id: plan.id },
+      include: { prices: true, features: true },
+    });
+    res.status(201).json({ plan: created });
+  } catch (err: any) {
+    console.error('Create plan DB error:', err);
+    res.status(500).json({ error: err?.message || 'Failed to save plan to database' });
+  }
 });
 
 superadminRouter.put('/plans/:code', async (req: AuthenticatedRequest, res) => {
@@ -430,50 +439,96 @@ superadminRouter.put('/plans/:code', async (req: AuthenticatedRequest, res) => {
     return;
   }
 
-  const plan = await prisma.plan.upsert({
-    where: { code },
-    create: {
-      code,
-      name: parsed.data.name.trim(),
-      description: parsed.data.description,
-      isPopular: parsed.data.isPopular,
-      isActive: parsed.data.isActive,
-      sortOrder: parsed.data.sortOrder,
-      gstPercent: parsed.data.gstPercent,
-    },
-    update: {
-      name: parsed.data.name.trim(),
-      description: parsed.data.description,
-      isPopular: parsed.data.isPopular,
-      isActive: parsed.data.isActive,
-      sortOrder: parsed.data.sortOrder,
-      gstPercent: parsed.data.gstPercent,
-    },
-  });
+  try {
+    const plan = await prisma.plan.upsert({
+      where: { code },
+      create: {
+        code,
+        name: parsed.data.name.trim(),
+        description: parsed.data.description,
+        isPopular: parsed.data.isPopular,
+        isActive: parsed.data.isActive,
+        sortOrder: parsed.data.sortOrder,
+        gstPercent: parsed.data.gstPercent,
+      },
+      update: {
+        name: parsed.data.name.trim(),
+        description: parsed.data.description,
+        isPopular: parsed.data.isPopular,
+        isActive: parsed.data.isActive,
+        sortOrder: parsed.data.sortOrder,
+        gstPercent: parsed.data.gstPercent,
+      },
+    });
 
-  await Promise.all([
-    ...Object.entries(parsed.data.prices).map(([cycle, amountInr]) =>
-      prisma.planPrice.upsert({
+    for (const [cycle, amountInr] of Object.entries(parsed.data.prices)) {
+      await prisma.planPrice.upsert({
         where: { planId_billingCycle: { planId: plan.id, billingCycle: cycle as any } },
         create: { planId: plan.id, billingCycle: cycle as any, amountInr },
         update: { amountInr },
-      })
-    ),
-    ...Object.entries(parsed.data.features).map(([featureKey, featureValue]) =>
-      prisma.planFeature.upsert({
+      });
+    }
+
+    for (const [featureKey, featureValue] of Object.entries(parsed.data.features)) {
+      await prisma.planFeature.upsert({
         where: { planId_featureKey: { planId: plan.id, featureKey } },
         create: { planId: plan.id, featureKey, featureValue: String(featureValue) },
         update: { featureValue: String(featureValue) },
-      })
-    ),
-  ]);
+      });
+    }
 
-  await logSuperAdminAction(req, 'UPDATE_PLAN', 'plan', plan.id, null, { code });
-  const updated = await prisma.plan.findUnique({
-    where: { id: plan.id },
-    include: { prices: true, features: true },
-  });
-  res.json({ plan: updated });
+    await logSuperAdminAction(req, 'UPDATE_PLAN', 'plan', plan.id, null, { code });
+    const updated = await prisma.plan.findUnique({
+      where: { id: plan.id },
+      include: { prices: true, features: true },
+    });
+    res.json({ plan: updated });
+  } catch (err: any) {
+    console.error('Update plan DB error:', err);
+    res.status(500).json({ error: err?.message || 'Failed to update plan in database' });
+  }
+});
+
+superadminRouter.post('/pull-from-db', async (_req: AuthenticatedRequest, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  try {
+    await ensurePlansSeeded();
+    const plans = await prisma.plan.findMany({
+      include: { prices: true, features: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+    const categories = await prisma.businessCategory.findMany({
+      include: { modules: true },
+      orderBy: { sortOrder: 'asc' },
+    });
+    const tenants = await prisma.tenant.findMany({
+      include: {
+        subscriptions: { include: { plan: true }, take: 1, orderBy: { createdAt: 'desc' } },
+        _count: { select: { users: true, companies: true, bills: true, products: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    });
+    const usersCount = await prisma.user.count();
+    const paymentsCount = await prisma.payment.count();
+
+    res.json({
+      syncedAt: new Date().toISOString(),
+      plans,
+      categories,
+      tenants,
+      counts: {
+        plans: plans.length,
+        categories: categories.length,
+        tenants: tenants.length,
+        users: usersCount,
+        payments: paymentsCount,
+      },
+    });
+  } catch (err: any) {
+    console.error('Pull from DB error:', err);
+    res.status(500).json({ error: err?.message || 'Failed to pull data from database' });
+  }
 });
 
 superadminRouter.delete('/plans/:code', async (req: AuthenticatedRequest, res) => {

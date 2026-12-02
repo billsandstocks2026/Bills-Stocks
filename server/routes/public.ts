@@ -21,6 +21,7 @@ import { sendEmail } from '../lib/email.js';
 export const publicRouter = Router();
 
 publicRouter.get('/plans', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   try {
     const dbPlans = await prisma.plan.findMany({
       where: { isActive: true },

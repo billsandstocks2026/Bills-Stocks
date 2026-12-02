@@ -271,7 +271,7 @@ export const LandingPage: React.FC = () => {
 
   const loadPlans = () => {
     setPlansLoading(true);
-    fetch(`${API_BASE}/public/plans`)
+    fetch(`${API_BASE}/public/plans?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.plans?.length) setRawPlans(d.plans);

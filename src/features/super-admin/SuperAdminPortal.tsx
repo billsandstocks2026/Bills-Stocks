@@ -41,6 +41,7 @@ import {
   Power,
   AlertCircle,
   Globe,
+  Loader2,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -152,6 +153,7 @@ export const SuperAdminPortal: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [savingLabel, setSavingLabel] = useState<string | null>(null);
 
   // Data state
   const [dashboardData, setDashboardData] = useState<any>(null);
@@ -352,8 +354,13 @@ export const SuperAdminPortal: React.FC = () => {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const runAction = async (fn: () => Promise<void>, successMsg?: string) => {
+  const runAction = async (
+    fn: () => Promise<void>,
+    successMsg?: string,
+    loadingMsg = 'Saving changes...'
+  ) => {
     setBusy(true);
+    setSavingLabel(loadingMsg);
     try {
       await fn();
       if (successMsg) notify(successMsg, 'success');
@@ -361,6 +368,7 @@ export const SuperAdminPortal: React.FC = () => {
       notify(err?.message || 'Operation failed', 'error');
     } finally {
       setBusy(false);
+      setSavingLabel(null);
     }
   };
 
@@ -676,6 +684,34 @@ export const SuperAdminPortal: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                runAction(
+                  async () => {
+                    const d = await apiCall('/pull-from-db', { method: 'POST' });
+                    if (d?.plans) setPlansList(d.plans);
+                    if (d?.categories) setCategoriesList(d.categories);
+                    if (d?.tenants) setTenants(d.tenants);
+                    await loadData();
+                    if (d?.counts) {
+                      notify(
+                        `Pulled from Supabase: ${d.counts.plans} plans, ${d.counts.tenants} tenants, ${d.counts.users} users`,
+                        'success'
+                      );
+                    }
+                  },
+                  undefined,
+                  'Pulling live data from Supabase...'
+                )
+              }
+              className="px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 disabled:opacity-60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+              title="Pull latest plans, tenants, and records directly from Supabase PostgreSQL"
+            >
+              <Database size={14} className={busy ? 'animate-pulse' : ''} />
+              <span>{busy ? 'Pulling...' : 'Pull from DB'}</span>
+            </button>
             <a
               href="/website"
               target="_blank"
@@ -698,19 +734,29 @@ export const SuperAdminPortal: React.FC = () => {
           </div>
         </header>
 
-        {toast && (
-          <div
-            className={`mx-4 sm:mx-6 mt-3 p-3 rounded-xl text-white text-xs font-semibold flex items-center justify-between gap-2 shadow ${
-              toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              {toast.type === 'error' ? <AlertCircle size={15} /> : <CheckCircle2 size={15} />}
-              <span>{toast.msg}</span>
-            </div>
-            <button type="button" onClick={() => setToast(null)} className="opacity-80 hover:opacity-100">
-              <X size={14} />
-            </button>
+        {(savingLabel || toast) && (
+          <div className="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none">
+            {savingLabel && (
+              <div className="pointer-events-auto px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-2.5 shadow-2xl border border-slate-700 animate-fade-up">
+                <Loader2 size={15} className="animate-spin text-indigo-400 shrink-0" />
+                <span>{savingLabel}</span>
+              </div>
+            )}
+            {toast && (
+              <div
+                className={`pointer-events-auto px-4 py-3 rounded-xl text-white text-xs font-semibold flex items-center justify-between gap-2 shadow-2xl animate-fade-up ${
+                  toast.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  {toast.type === 'error' ? <AlertCircle size={15} className="shrink-0" /> : <CheckCircle2 size={15} className="shrink-0" />}
+                  <span>{toast.msg}</span>
+                </div>
+                <button type="button" onClick={() => setToast(null)} className="opacity-80 hover:opacity-100 shrink-0">
+                  <X size={14} />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -2449,28 +2495,63 @@ export const SuperAdminPortal: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={() =>
-                      runAction(async () => {
-                        if (!editingPlan.code.trim() || !editingPlan.name.trim()) {
-                          throw new Error('Plan code and name are required');
-                        }
-                        if (editingPlan.isNew) {
-                          await apiCall('/plans', {
-                            method: 'POST',
-                            body: JSON.stringify(editingPlan),
-                          });
-                        } else {
-                          await apiCall(`/plans/${editingPlan.code}`, {
-                            method: 'PUT',
-                            body: JSON.stringify(editingPlan),
-                          });
-                        }
-                        setEditingPlan(null);
-                        await loadData();
-                      }, editingPlan.isNew ? 'Plan created' : 'Plan updated in database')
+                      runAction(
+                        async () => {
+                          if (!editingPlan.code.trim() || !editingPlan.name.trim()) {
+                            throw new Error('Plan code and name are required');
+                          }
+                          const payload = {
+                            code: editingPlan.code.trim().toLowerCase(),
+                            name: editingPlan.name.trim(),
+                            description: String(editingPlan.description || ''),
+                            isPopular: Boolean(editingPlan.isPopular),
+                            isActive: Boolean(editingPlan.isActive),
+                            sortOrder: Math.trunc(Number(editingPlan.sortOrder) || 0),
+                            gstPercent: Math.min(28, Math.max(0, Number(editingPlan.gstPercent) || 0)),
+                            prices: {
+                              MONTHLY: Math.max(0, Number(editingPlan.prices?.MONTHLY) || 0),
+                              YEARLY: Math.max(0, Number(editingPlan.prices?.YEARLY) || 0),
+                              ONE_TIME: Math.max(0, Number(editingPlan.prices?.ONE_TIME) || 0),
+                              AMC_YEARLY: Math.max(0, Number(editingPlan.prices?.AMC_YEARLY) || 0),
+                            },
+                            features: Object.fromEntries(
+                              Object.entries(editingPlan.features || {}).map(([k, v]) => [k, String(v ?? '')])
+                            ),
+                          };
+                          let savedRes: any = null;
+                          if (editingPlan.isNew) {
+                            savedRes = await apiCall('/plans', {
+                              method: 'POST',
+                              body: JSON.stringify(payload),
+                            });
+                          } else {
+                            savedRes = await apiCall(`/plans/${payload.code}`, {
+                              method: 'PUT',
+                              body: JSON.stringify(payload),
+                            });
+                          }
+                          if (savedRes?.plan) {
+                            setPlansList((prev) => {
+                              const idx = prev.findIndex((p) => p.code === savedRes.plan.code);
+                              if (idx >= 0) {
+                                const next = [...prev];
+                                next[idx] = savedRes.plan;
+                                return next;
+                              }
+                              return [...prev, savedRes.plan];
+                            });
+                          }
+                          setEditingPlan(null);
+                          await loadData();
+                        },
+                        editingPlan.isNew ? 'Plan created & live on website!' : 'Plan updated & synced to website!',
+                        'Saving plan to database...'
+                      )
                     }
-                    className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                    className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold inline-flex items-center gap-2"
                   >
-                    {editingPlan.isNew ? 'Create Plan' : 'Save Plan Changes'}
+                    {busy && <Loader2 size={14} className="animate-spin" />}
+                    <span>{busy ? 'Saving...' : editingPlan.isNew ? 'Create Plan' : 'Save Plan Changes'}</span>
                   </button>
                 </div>
               </div>
@@ -2699,9 +2780,10 @@ export const SuperAdminPortal: React.FC = () => {
                     type="button"
                     disabled={busy}
                     onClick={handleSaveUser}
-                    className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                    className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold inline-flex items-center gap-2"
                   >
-                    {userModal.mode === 'create' ? 'Create User' : 'Save Changes'}
+                    {busy && <Loader2 size={14} className="animate-spin" />}
+                    <span>{busy ? 'Saving...' : userModal.mode === 'create' ? 'Create User' : 'Save Changes'}</span>
                   </button>
                 </div>
               </div>

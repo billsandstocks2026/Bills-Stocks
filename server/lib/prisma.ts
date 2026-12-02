@@ -6,12 +6,20 @@ function buildPoolSafeDatabaseUrl(): string | undefined {
   const raw = process.env.DATABASE_URL;
   if (!raw) return undefined;
   let url = raw.trim();
+  // On Vercel serverless, Supabase session pooler (:5432) quickly hits MaxClientsInSessionMode;
+  // automatically upgrade pooler.supabase.com:5432 to transaction pooler (:6543) with pgbouncer=true.
+  if (process.env.VERCEL && url.includes('pooler.supabase.com:5432/')) {
+    url = url.replace('pooler.supabase.com:5432/', 'pooler.supabase.com:6543/');
+  }
   if (url.includes('pooler.supabase.com') && !url.includes('connection_limit=')) {
     const limit = process.env.VERCEL ? '1' : '3';
     url += (url.includes('?') ? '&' : '?') + `connection_limit=${limit}`;
   }
   if (url.includes(':6543/') && !url.includes('pgbouncer=')) {
     url += (url.includes('?') ? '&' : '?') + 'pgbouncer=true';
+  }
+  if (!url.includes('connect_timeout=')) {
+    url += (url.includes('?') ? '&' : '?') + 'connect_timeout=10';
   }
   return url;
 }

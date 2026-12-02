@@ -44,96 +44,124 @@ async function handleLogin(
     return;
   }
 
-  const email = parsed.data.email.trim().toLowerCase();
-  const user = await prisma.user.findFirst({
-    where: { email, deletedAt: null },
-    include: { tenant: { include: { category: true } } },
-  });
+  if (!process.env.DATABASE_URL) {
+    res.status(503).json({
+      error: 'DATABASE_URL is not configured on the server. Add it in Vercel Environment Variables and redeploy.',
+    });
+    return;
+  }
 
-  const ipAddress = req.ip || req.socket.remoteAddress || null;
-  const deviceInfo = req.headers['user-agent'] || null;
+  try {
+    const email = parsed.data.email.trim().toLowerCase();
+    const user = await prisma.user.findFirst({
+      where: { email, deletedAt: null },
+      include: { tenant: { include: { category: true } } },
+    });
 
-  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
-    await prisma.loginHistory.create({
+    const ipAddress = req.ip || req.socket.remoteAddress || null;
+    const deviceInfo = req.headers['user-agent'] || null;
+
+    if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+      await prisma.loginHistory
+        .create({
+          data: {
+            userId: user?.id ?? null,
+            tenantId: user?.tenantId ?? null,
+            email,
+            ipAddress,
+            deviceInfo,
+            status: 'FAILED',
+            failureReason: 'Invalid credentials',
+          },
+        })
+        .catch(() => {});
+      res.status(401).json({ error: 'Invalid email or password' });
+      return;
+    }
+
+    if (!user.isActive) {
+      res.status(403).json({ error: 'Account is deactivated' });
+      return;
+    }
+
+    if (superAdminOnly && user.role !== 'SUPER_ADMIN') {
+      res.status(403).json({ error: 'Super Admin access required' });
+      return;
+    }
+
+    if (!superAdminOnly && user.role === 'SUPER_ADMIN') {
+      res.status(403).json({ error: 'Use /superadmin/login for platform admin access' });
+      return;
+    }
+
+    const rawRefreshToken = signRefreshToken(user.id, generateRandomToken(16));
+    const tokenHash = sha256(rawRefreshToken);
+
+    await prisma.refreshToken.create({
       data: {
-        userId: user?.id ?? null,
-        tenantId: user?.tenantId ?? null,
-        email,
+        userId: user.id,
+        tokenHash,
+        expiresAt: new Date(Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000),
         ipAddress,
-        deviceInfo,
-        status: 'FAILED',
-        failureReason: 'Invalid credentials',
+        userAgent: deviceInfo,
       },
     });
-    res.status(401).json({ error: 'Invalid email or password' });
-    return;
-  }
 
-  if (!user.isActive) {
-    res.status(403).json({ error: 'Account is deactivated' });
-    return;
-  }
+    await prisma.user
+      .update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      })
+      .catch(() => {});
 
-  if (superAdminOnly && user.role !== 'SUPER_ADMIN') {
-    res.status(403).json({ error: 'Super Admin access required' });
-    return;
-  }
+    await prisma.loginHistory
+      .create({
+        data: {
+          userId: user.id,
+          tenantId: user.tenantId,
+          email,
+          ipAddress,
+          deviceInfo,
+          status: 'SUCCESS',
+        },
+      })
+      .catch(() => {});
 
-  if (!superAdminOnly && user.role === 'SUPER_ADMIN') {
-    res.status(403).json({ error: 'Use /superadmin/login for platform admin access' });
-    return;
-  }
-
-  const rawRefreshToken = signRefreshToken(user.id, generateRandomToken(16));
-  const tokenHash = sha256(rawRefreshToken);
-
-  await prisma.refreshToken.create({
-    data: {
-      userId: user.id,
-      tokenHash,
-      expiresAt: new Date(Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000),
-      ipAddress,
-      userAgent: deviceInfo,
-    },
-  });
-
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { lastLoginAt: new Date() },
-  });
-
-  await prisma.loginHistory.create({
-    data: {
-      userId: user.id,
-      tenantId: user.tenantId,
-      email,
-      ipAddress,
-      deviceInfo,
-      status: 'SUCCESS',
-    },
-  });
-
-  const accessToken = signAccessToken({
-    sub: user.id,
-    email: user.email,
-    role: user.role,
-    tenantId: user.tenantId,
-  });
-
-  setRefreshCookie(res, rawRefreshToken);
-
-  res.json({
-    accessToken,
-    user: {
-      id: user.id,
-      fullName: user.fullName,
+    const accessToken = signAccessToken({
+      sub: user.id,
       email: user.email,
       role: user.role,
       tenantId: user.tenantId,
-      categoryCode: user.tenant?.category?.code || null,
-      emailVerified: Boolean(user.emailVerifiedAt),
-    },
-  });
+    });
+
+    setRefreshCookie(res, rawRefreshToken);
+
+    res.json({
+      accessToken,
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+        tenantId: user.tenantId,
+        categoryCode: user.tenant?.category?.code || null,
+        emailVerified: Boolean(user.emailVerifiedAt),
+      },
+    });
+  } catch (err: any) {
+    console.error('Login error:', err);
+    const msg = String(err?.message || '');
+    const isDb =
+      msg.includes("Can't reach database server") ||
+      msg.includes('Prisma') ||
+      msg.includes('MaxClientsInSessionMode') ||
+      String(err?.code || '').startsWith('P');
+    res.status(503).json({
+      error: isDb
+        ? `Database connection error (${err?.code || 'DB'}): Check Vercel DATABASE_URL (use Supabase pooler port 6543 with ?pgbouncer=true&schema=saas).`
+        : 'Login failed due to a server error. Please try again.',
+    });
+  }
 }
 
 authRouter.post('/login', (req, res) => handleLogin(req, res, false));
