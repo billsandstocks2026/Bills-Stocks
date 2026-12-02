@@ -36,6 +36,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { VnaLogo } from '@/components/VnaLogo';
+import { InstallAppButton } from '@/components/InstallAppPrompt';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ZEONY_DETAILS } from '@/features/legal/LegalPages';
 import { PUBLIC_CATEGORIES, PUBLIC_PLANS } from './catalog';
@@ -310,6 +311,7 @@ export const LandingPage: React.FC = () => {
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
+            <InstallAppButton compact />
             {user ? (
               <>
                 <button
@@ -369,7 +371,8 @@ export const LandingPage: React.FC = () => {
               <Link to="/terms" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Terms</Link>
               <Link to="/refund-policy" onClick={() => setMobileMenuOpen(false)} className="p-2.5 rounded-lg hover:bg-slate-50">Refunds</Link>
             </div>
-            <div className="flex gap-2 pt-2 border-t border-slate-100">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+              <InstallAppButton className="w-full" />
               {user ? (
                 <>
                   <button

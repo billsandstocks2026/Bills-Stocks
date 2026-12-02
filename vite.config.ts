@@ -19,26 +19,28 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'robots.txt', 'qr-vna.jpeg', 'qr-vna.jpg', 'vna-logo.jpeg', 'vna-logo.jpg'],
+      includeAssets: ['favicon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'bills-stocks-logo.png', 'bills-stocks-icon.png', 'robots.txt'],
       manifest: {
         name: 'Bills & Stocks - Billing & Inventory Management',
         short_name: 'Bills & Stocks',
         description: 'Bills & Stocks - Offline-First Retail & Wholesale Billing System',
-        theme_color: '#2563EB',
+        start_url: '/',
+        scope: '/',
+        theme_color: '#0A2E6E',
         background_color: '#F8FAFC',
         display: 'standalone',
         orientation: 'portrait-primary',
         icons: [
           {
-            src: '/pwa-192x192.svg',
+            src: '/pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/pwa-512x512.svg',
+            src: '/pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable',
           },
         ],
@@ -46,6 +48,7 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         globPatterns: ['**/*.{js,css,html,svg,woff,woff2,png,jpg,jpeg}'],
         runtimeCaching: [], // No network caching for Supabase; Dexie handles all data offline
       },

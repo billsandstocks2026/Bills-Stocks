@@ -5,6 +5,7 @@ import { AuthProvider } from '@/features/auth/AuthContext';
 import { CompanyProvider } from '@/features/companies/CompanyContext';
 import { SubscriptionProvider } from '@/features/subscription/SubscriptionContext';
 import { ToastProvider } from '@/components/ui/Toast';
+import { InstallPromptProvider } from '@/components/InstallAppPrompt';
 import { AppRoutes } from '@/routes';
 
 const queryClient = new QueryClient({
@@ -24,9 +25,11 @@ export const App: React.FC = () => {
         <CompanyProvider>
           <SubscriptionProvider>
             <ToastProvider>
-              <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                <AppRoutes />
-              </BrowserRouter>
+              <InstallPromptProvider>
+                <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                  <AppRoutes />
+                </BrowserRouter>
+              </InstallPromptProvider>
             </ToastProvider>
           </SubscriptionProvider>
         </CompanyProvider>
