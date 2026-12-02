@@ -66,12 +66,12 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileMenu, title }) => 
   };
 
   return (
-    <header className="h-14 border-b border-border bg-surface px-3 sm:px-6 flex items-center justify-between sticky top-0 z-20">
-      <div className="flex items-center gap-2 sm:gap-3">
+    <header className="h-14 border-b border-border bg-surface px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         {/* Menu trigger: shown on mobile, and ALSO on desktop when in billing mode so menu stays accessible */}
         <button
           onClick={onToggleMobileMenu}
-          className={`p-2 -ml-1 rounded text-text-muted hover:text-text hover:bg-background ${
+          className={`p-2 -ml-1 rounded text-text-muted hover:text-text hover:bg-background shrink-0 ${
             isBilling ? '' : 'lg:hidden'
           } focus:outline-none focus:ring-2 focus:ring-accent`}
           aria-label="Open menu"
@@ -79,20 +79,22 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileMenu, title }) => 
         >
           <Menu size={20} />
         </button>
-        <div className={`${isBilling ? '' : 'lg:hidden'}`}>
+        <div className={`${isBilling ? '' : 'lg:hidden'} shrink-0`}>
           <VnaLogo size="sm" showText={false} />
         </div>
-        <h1 className="text-base sm:text-lg font-bold text-text truncate max-w-[160px] sm:max-w-none">
+        <h1 className="text-sm sm:text-lg font-bold text-text truncate">
           {title}
         </h1>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {/* Company Workspace Switcher */}
-        <CompanySwitcher />
+        <div className="max-w-[130px] sm:max-w-none truncate">
+          <CompanySwitcher />
+        </div>
 
         {/* Connection status indicator */}
-        <div aria-live="polite" className="hidden xs:block">
+        <div aria-live="polite" className="hidden sm:block">
           {getStatusBadge()}
         </div>
 
@@ -109,7 +111,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileMenu, title }) => 
               toast(`Database fetch failed: ${err.message}`, 'error');
             }
           }}
-          className="min-h-[36px] py-1 text-xs border-border hover:bg-background gap-1.5 font-medium text-text-muted hover:text-text"
+          className="min-h-[34px] px-2 sm:px-2.5 py-1 text-xs border-border hover:bg-background gap-1.5 font-medium text-text-muted hover:text-text"
           title="Pull fresh data from database and purge any local dummy records"
         >
           <Database size={14} className="text-accent" />
@@ -124,7 +126,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileMenu, title }) => 
             toast('Updating application to latest release...', 'info');
             forceAppUpdate();
           }}
-          className="min-h-[36px] py-1 text-xs border-border hover:bg-background gap-1.5 font-medium text-text-muted hover:text-text"
+          className="hidden sm:inline-flex min-h-[34px] py-1 text-xs border-border hover:bg-background gap-1.5 font-medium text-text-muted hover:text-text"
           title="Force update application to latest version & reload"
         >
           <DownloadCloud size={14} className="text-accent" />
@@ -134,11 +136,11 @@ export const TopBar: React.FC<TopBarProps> = ({ onToggleMobileMenu, title }) => 
         {/* Fullscreen Toggle Button */}
         <button
           onClick={toggleFullscreen}
-          className="px-2.5 py-1.5 rounded text-text-muted hover:text-text hover:bg-background border border-border text-xs flex items-center gap-1.5 min-h-[36px] transition-colors"
+          className="hidden sm:flex px-2.5 py-1.5 rounded text-text-muted hover:text-text hover:bg-background border border-border text-xs items-center gap-1.5 min-h-[34px] transition-colors"
           title={isFullscreen ? 'Exit Fullscreen Mode' : 'Enter Fullscreen Mode'}
         >
           {isFullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
-          <span className="hidden sm:inline font-medium">{isFullscreen ? 'Exit Full' : 'Fullscreen'}</span>
+          <span className="hidden md:inline font-medium">{isFullscreen ? 'Exit Full' : 'Fullscreen'}</span>
         </button>
 
         {/* Global Quick Action: New Bill (if not already on billing screen) */}

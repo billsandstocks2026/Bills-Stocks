@@ -1106,7 +1106,7 @@ export const ProductsPage: React.FC = () => {
             label="Product Code (e.g. SPK-05)"
             {...register('code')}
             error={errors.code?.message}
-            placeholder="SPK-05"
+            placeholder="e.g. ITEM-01"
             autoFocus
           />
 
@@ -1114,7 +1114,7 @@ export const ProductsPage: React.FC = () => {
             label="Product Name"
             {...register('name')}
             error={errors.name?.message}
-            placeholder="e.g. 50 cm Electric Sparklers"
+            placeholder="e.g. Sample Product Name"
           />
 
           {/* Brand Selector */}
@@ -1333,7 +1333,7 @@ export const ProductsPage: React.FC = () => {
               className="flex gap-2"
             >
               <Input
-                placeholder="Enter category name (e.g. Laser Fountains, Confetti)..."
+                placeholder="e.g. Sample Category"
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
                 className="text-xs flex-1"

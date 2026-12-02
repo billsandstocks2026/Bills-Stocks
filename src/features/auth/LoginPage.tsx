@@ -59,7 +59,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-[100dvh] bg-background flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center flex flex-col items-center">
         {/* Bills & Stocks Brand Logo */}
         <VnaLogo size="xl" className="mb-2" />
@@ -68,8 +68,8 @@ export const LoginPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-surface border border-border rounded shadow-subtle p-6 sm:p-8 space-y-6">
+      <div className="mt-5 sm:mt-6 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-surface border border-border rounded-xl shadow-subtle p-5 sm:p-8 space-y-5 sm:space-y-6">
           <div className="text-center pb-2 border-b border-border">
             <h2 className="text-base font-bold text-text">Terminal Login</h2>
             <p className="text-xs text-text-muted mt-0.5">
@@ -100,7 +100,7 @@ export const LoginPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Mail Id"
+                  placeholder="e.g. name@example.com"
                   autoComplete="email"
                   required
                   className="w-full pl-9 pr-3 min-h-[44px] text-base sm:text-sm bg-surface text-text border border-border rounded focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition-colors"

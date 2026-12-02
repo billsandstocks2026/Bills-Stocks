@@ -714,7 +714,7 @@ export const BrandsPage: React.FC = () => {
               Brand Name <span className="text-danger">*</span>
             </label>
             <Input
-              placeholder="e.g. Standard, Sony, Anil, General"
+              placeholder="e.g. Sample Brand"
               {...register('name')}
               error={errors.name?.message}
               autoFocus

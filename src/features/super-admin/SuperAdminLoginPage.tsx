@@ -28,8 +28,8 @@ export const SuperAdminLoginPage: React.FC = () => {
         setError(data.error || 'Invalid Super Admin credentials');
         return;
       }
-      localStorage.setItem('bs_superadmin_token', data.accessToken);
-      localStorage.setItem('bs_superadmin_user', JSON.stringify(data.user));
+      sessionStorage.setItem('bs_superadmin_token', data.accessToken);
+      sessionStorage.setItem('bs_superadmin_user', JSON.stringify(data.user));
       navigate('/superadmin', { replace: true });
     } catch {
       setError('Unable to reach API server. Ensure backend is running.');
@@ -65,7 +65,7 @@ export const SuperAdminLoginPage: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="superadmin@billsandstocks.com"
+                placeholder="e.g. admin@example.com"
                 className="w-full pl-9 pr-3 h-10 text-sm bg-slate-950 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>

@@ -1096,7 +1096,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={lrNo}
                   onChange={(e) => setLrNo(e.target.value)}
-                  placeholder="e.g. VRL-89421"
+                  placeholder="e.g. LR-00000"
                   className="font-mono font-bold"
                   required
                 />
@@ -1107,7 +1107,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={vehicleNo}
                   onChange={(e) => setVehicleNo(e.target.value)}
-                  placeholder="e.g. TN 70 AB 1234"
+                  placeholder="e.g. XX 00 XX 0000"
                   className="font-mono uppercase font-bold"
                 />
               </div>
@@ -1117,7 +1117,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={driverName}
                   onChange={(e) => setDriverName(e.target.value)}
-                  placeholder="e.g. K. Senthil"
+                  placeholder="e.g. Driver Name"
                 />
               </div>
 
@@ -1126,7 +1126,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={driverPhone}
                   onChange={(e) => setDriverPhone(e.target.value)}
-                  placeholder="e.g. 98421 23456"
+                  placeholder="e.g. 90000 00000"
                   className="font-mono"
                 />
               </div>
@@ -1172,7 +1172,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={consigneeName}
                   onChange={(e) => setConsigneeName(e.target.value)}
-                  placeholder="e.g. Apex Traders"
+                  placeholder="e.g. Sample Traders"
                   required
                 />
               </div>
@@ -1182,7 +1182,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={consigneePhone}
                   onChange={(e) => setConsigneePhone(e.target.value)}
-                  placeholder="e.g. 94431 12345"
+                  placeholder="e.g. 90000 00000"
                 />
               </div>
 
@@ -1193,7 +1193,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  placeholder="e.g. Bengaluru APMC / Salem"
+                  placeholder="e.g. Destination City"
                   required
                 />
               </div>
@@ -1212,7 +1212,7 @@ export const TransportPage: React.FC = () => {
                 <Input
                   value={consigneeGstin}
                   onChange={(e) => setConsigneeGstin(e.target.value)}
-                  placeholder="33AAAAA0000A1Z5"
+                  placeholder="e.g. 00XXXXX0000X0X0"
                   className="font-mono uppercase"
                 />
               </div>

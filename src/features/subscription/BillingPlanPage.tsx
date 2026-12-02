@@ -67,7 +67,7 @@ export const BillingPlanPage: React.FC = () => {
       // keep catalog fallback
     }
 
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) return;
     try {
       const res = await apiFetch('/billing/summary');
@@ -80,7 +80,7 @@ export const BillingPlanPage: React.FC = () => {
   useEffect(() => {
     loadSummary();
     const orderId = searchParams.get('order_id');
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (orderId && token) {
       apiFetch('/billing/verify-order', {
         method: 'POST',
@@ -102,7 +102,7 @@ export const BillingPlanPage: React.FC = () => {
   const handleCheckout = async (planCode: 'starter' | 'business' | 'enterprise') => {
     setError('');
     setMessage('');
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) {
       setError('Please sign in with a SaaS tenant account to upgrade online.');
       return;

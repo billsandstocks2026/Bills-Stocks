@@ -748,7 +748,7 @@ export const PurchaseOrdersPage: React.FC = () => {
               <Input
                 value={supplierName}
                 onChange={(e) => setSupplierName(e.target.value)}
-                placeholder="e.g. Main Supplier"
+                placeholder="e.g. Sample Supplier"
                 required
               />
             </div>
@@ -758,7 +758,7 @@ export const PurchaseOrdersPage: React.FC = () => {
               <Input
                 value={supplierPhone}
                 onChange={(e) => setSupplierPhone(e.target.value)}
-                placeholder="e.g. 98421 23456"
+                placeholder="e.g. 90000 00000"
               />
             </div>
           </div>
@@ -779,7 +779,7 @@ export const PurchaseOrdersPage: React.FC = () => {
               <Input
                 value={supplierGstin}
                 onChange={(e) => setSupplierGstin(e.target.value)}
-                placeholder="33AAAAA0000A1Z5"
+                placeholder="e.g. 00XXXXX0000X0X0"
                 className="font-mono uppercase"
               />
             </div>
@@ -900,7 +900,7 @@ export const PurchaseOrdersPage: React.FC = () => {
                               <input
                                 value={item.brand || 'Standard'}
                                 onChange={(e) => handleItemChange(idx, 'brand', e.target.value)}
-                                placeholder="Brand (e.g. Standard)"
+                                placeholder="e.g. Brand Name"
                                 className="py-0.5 px-1.5 text-xs bg-surface border border-border rounded w-28"
                               />
                               <span className="text-text-muted">Unit:</span>
@@ -1000,7 +1000,7 @@ export const PurchaseOrdersPage: React.FC = () => {
             <Input
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Delivery via VRL Logistics, Payment 50% advance 50% after receipt"
+              placeholder="e.g. Delivery & payment terms"
             />
           </div>
 

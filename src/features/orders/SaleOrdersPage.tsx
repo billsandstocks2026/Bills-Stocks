@@ -1086,7 +1086,7 @@ export const SaleOrdersPage: React.FC = () => {
               <Input
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="e.g. Apex Traders"
+                placeholder="e.g. Sample Traders"
                 required
               />
             </div>
@@ -1096,7 +1096,7 @@ export const SaleOrdersPage: React.FC = () => {
               <Input
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="e.g. 98421 23456"
+                placeholder="e.g. 90000 00000"
               />
             </div>
           </div>
@@ -1125,7 +1125,7 @@ export const SaleOrdersPage: React.FC = () => {
               <Input
                 value={customerGstin}
                 onChange={(e) => setCustomerGstin(e.target.value)}
-                placeholder="33AAAAA0000A1Z5"
+                placeholder="e.g. 00XXXXX0000X0X0"
                 className="font-mono uppercase"
               />
             </div>
@@ -1140,28 +1140,28 @@ export const SaleOrdersPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2.5">
               <Input
                 label="Transport / Parcel Service"
-                placeholder="e.g. VRL / ABT / ARC Logistics"
+                placeholder="e.g. Sample Logistics"
                 value={transportName}
                 onChange={(e) => setTransportName(e.target.value)}
                 className="text-xs"
               />
               <Input
                 label="Destination Station / Town"
-                placeholder="e.g. Salem / Chennai / Bangalore"
+                placeholder="e.g. Destination City"
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
                 className="text-xs"
               />
               <Input
                 label="Lorry Receipt (LR) No."
-                placeholder="e.g. LR-98421"
+                placeholder="e.g. LR-00000"
                 value={lrNumber}
                 onChange={(e) => setLrNumber(e.target.value)}
                 className="text-xs font-mono"
               />
               <Input
                 label="Vehicle Number"
-                placeholder="TN 28 AB 1234"
+                placeholder="e.g. XX 00 XX 0000"
                 value={vehicleNumber}
                 onChange={(e) => setVehicleNumber(e.target.value)}
                 className="text-xs font-mono uppercase"
@@ -1319,7 +1319,7 @@ export const SaleOrdersPage: React.FC = () => {
                                 <input
                                   value={item.brand || 'Standard'}
                                   onChange={(e) => handleItemChange(idx, 'brand', e.target.value)}
-                                  placeholder="Brand (e.g. Standard)"
+                                  placeholder="e.g. Brand Name"
                                   className="py-0.5 px-1.5 text-xs bg-surface border border-border rounded w-28"
                                 />
                                 <span className="text-text-muted">Unit:</span>
@@ -1547,7 +1547,7 @@ export const SaleOrdersPage: React.FC = () => {
                   value={assignedNotes}
                   onChange={(e) => setAssignedNotes(e.target.value)}
                   rows={3}
-                  placeholder="e.g. Ensure double carton packing for Sivakasi Sparklers; include transport label for Salem Parcel..."
+                  placeholder="e.g. Packing & dispatch instructions"
                   className="w-full text-xs p-2.5 rounded border border-border bg-surface text-text focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
@@ -1594,7 +1594,7 @@ export const SaleOrdersPage: React.FC = () => {
                 <Input
                   value={dispatchTransport}
                   onChange={(e) => setDispatchTransport(e.target.value)}
-                  placeholder="e.g. VRL Logistics / ABT Parcel"
+                  placeholder="e.g. Sample Logistics"
                   required
                 />
               </div>
@@ -1606,7 +1606,7 @@ export const SaleOrdersPage: React.FC = () => {
                 <Input
                   value={dispatchLr}
                   onChange={(e) => setDispatchLr(e.target.value)}
-                  placeholder="e.g. 7842910"
+                  placeholder="e.g. LR-00000"
                   className="font-mono font-bold"
                   required
                 />
@@ -1618,7 +1618,7 @@ export const SaleOrdersPage: React.FC = () => {
                   <Input
                     value={dispatchVehicle}
                     onChange={(e) => setDispatchVehicle(e.target.value)}
-                    placeholder="TN 28 AB 1234"
+                    placeholder="e.g. XX 00 XX 0000"
                     className="font-mono uppercase"
                   />
                 </div>
@@ -1627,7 +1627,7 @@ export const SaleOrdersPage: React.FC = () => {
                   <Input
                     value={dispatchDriver}
                     onChange={(e) => setDispatchDriver(e.target.value)}
-                    placeholder="e.g. 94431 12345"
+                    placeholder="e.g. 90000 00000"
                   />
                 </div>
               </div>

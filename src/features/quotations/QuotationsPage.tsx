@@ -1424,7 +1424,7 @@ export const QuotationsPage: React.FC = () => {
                 <Input
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="e.g. Sri Balaji Crackers"
+                  placeholder="e.g. Sample Client"
                   required
                 />
               </div>
@@ -1434,7 +1434,7 @@ export const QuotationsPage: React.FC = () => {
                 <Input
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  placeholder="e.g. 9845012345"
+                  placeholder="e.g. 9000000000"
                 />
               </div>
 
@@ -1443,7 +1443,7 @@ export const QuotationsPage: React.FC = () => {
                 <Input
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
-                  placeholder="City, District, State, Pincode"
+                  placeholder="e.g. City, State, Pincode"
                 />
               </div>
 
@@ -1452,7 +1452,7 @@ export const QuotationsPage: React.FC = () => {
                 <Input
                   value={customerGstin}
                   onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())}
-                  placeholder="e.g. 29AAAAA0000A1Z5"
+                  placeholder="e.g. 00XXXXX0000X0X0"
                   className="font-mono uppercase"
                 />
               </div>
@@ -1827,7 +1827,7 @@ export const QuotationsPage: React.FC = () => {
                 <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g. Price includes loading at Hosur godown; lorry freight extra"
+                  placeholder="e.g. Quote terms & freight notes"
                   className="text-xs"
                 />
               </div>

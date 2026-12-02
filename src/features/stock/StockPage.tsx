@@ -650,7 +650,7 @@ export const StockPage: React.FC = () => {
               <Input
                 value={adjustmentReason}
                 onChange={(e) => setAdjustmentReason(e.target.value)}
-                placeholder="e.g. Annual Diwali physical audit, Damage unpacking, Free sample"
+                placeholder="e.g. Stock audit or damage adjustment"
                 className="text-xs"
               />
             </div>

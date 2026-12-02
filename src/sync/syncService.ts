@@ -116,7 +116,7 @@ class SyncService {
   public async triggerSync(): Promise<void> {
     if (this.isProcessing || !navigator.onLine) return;
     // In Multi-Tenant SaaS mode, data is hydrated per-tenant from /api/tenant/bootstrap
-    if (typeof window !== 'undefined' && localStorage.getItem('bs_access_token')) {
+    if (typeof window !== 'undefined' && sessionStorage.getItem('bs_access_token')) {
       this.currentStatus.state = 'online';
       this.notify();
       return;

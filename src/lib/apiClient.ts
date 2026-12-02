@@ -14,7 +14,7 @@ export async function refreshAccessToken(): Promise<string | null> {
         if (!res.ok) return null;
         const data = await res.json();
         if (data?.accessToken) {
-          localStorage.setItem('bs_access_token', data.accessToken);
+          sessionStorage.setItem('bs_access_token', data.accessToken);
           return String(data.accessToken);
         }
         return null;
@@ -28,7 +28,7 @@ export async function refreshAccessToken(): Promise<string | null> {
 }
 
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const token = localStorage.getItem('bs_access_token');
+  const token = sessionStorage.getItem('bs_access_token');
   const buildHeaders = (t: string | null) => ({
     ...(init.body && typeof init.body === 'string' ? { 'Content-Type': 'application/json' } : {}),
     ...(init.headers || {}),

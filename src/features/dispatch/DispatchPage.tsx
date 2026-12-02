@@ -828,7 +828,7 @@ export const DispatchPage: React.FC = () => {
                   <Input
                     value={lrNumber}
                     onChange={(e) => setLrNumber(e.target.value)}
-                    placeholder="e.g. VRL-89421 / Bilty-402"
+                    placeholder="e.g. LR-00000"
                     className="font-mono font-bold"
                   />
                 </div>
@@ -840,7 +840,7 @@ export const DispatchPage: React.FC = () => {
                   <Input
                     value={vehicleNumber}
                     onChange={(e) => setVehicleNumber(e.target.value)}
-                    placeholder="e.g. TN 70 AB 1234"
+                    placeholder="e.g. XX 00 XX 0000"
                     className="font-mono uppercase font-bold"
                   />
                 </div>
@@ -852,7 +852,7 @@ export const DispatchPage: React.FC = () => {
                   <Input
                     value={driverPhone}
                     onChange={(e) => setDriverPhone(e.target.value)}
-                    placeholder="e.g. 98421 23456"
+                    placeholder="e.g. 90000 00000"
                     className="font-mono"
                   />
                 </div>
@@ -864,7 +864,7 @@ export const DispatchPage: React.FC = () => {
                   <Input
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
-                    placeholder="e.g. Hosur, Bengaluru APMC, Salem, Chennai"
+                    placeholder="e.g. Destination City"
                   />
                 </div>
               </div>

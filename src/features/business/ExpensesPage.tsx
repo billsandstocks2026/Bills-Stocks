@@ -14,7 +14,7 @@ export const ExpensesPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) return;
     try {
       const res = await fetch(`${API_BASE}/expenses`, {
@@ -43,7 +43,7 @@ export const ExpensesPage: React.FC = () => {
       return;
     }
 
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) {
       const localItem = {
         id: crypto.randomUUID(),

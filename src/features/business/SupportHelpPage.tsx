@@ -14,7 +14,7 @@ export const SupportHelpPage: React.FC = () => {
   const [lang, setLang] = useState<AppLanguage>(getAppLanguage);
 
   const loadTickets = async () => {
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) return;
     try {
       const res = await fetch(`${API_BASE}/support/tickets`, {
@@ -37,7 +37,7 @@ export const SupportHelpPage: React.FC = () => {
     e.preventDefault();
     if (submitting) return;
     setNotice('');
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) {
       setNotice('Ticket saved locally. Connect to the SaaS backend to sync with support.');
       return;

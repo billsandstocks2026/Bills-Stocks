@@ -220,7 +220,7 @@ export const SuperAdminPortal: React.FC = () => {
   const [annMsg, setAnnMsg] = useState('');
   const [annSeverity, setAnnSeverity] = useState<'INFO' | 'WARNING' | 'CRITICAL'>('INFO');
 
-  const token = localStorage.getItem('bs_superadmin_token');
+  const token = sessionStorage.getItem('bs_superadmin_token');
 
   const apiCall = useCallback(
     async (path: string, opts: RequestInit = {}) => {
@@ -513,7 +513,7 @@ export const SuperAdminPortal: React.FC = () => {
     await runAction(async () => {
       const data = await apiCall(`/tenants/${id}/impersonate`, { method: 'POST' });
       if (data?.accessToken) {
-        localStorage.setItem('bs_access_token', data.accessToken);
+        sessionStorage.setItem('bs_access_token', data.accessToken);
         localStorage.setItem(
           'crackers_billing_profile_session',
           JSON.stringify({
@@ -646,7 +646,7 @@ export const SuperAdminPortal: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              localStorage.removeItem('bs_superadmin_token');
+              sessionStorage.removeItem('bs_superadmin_token');
               navigate('/superadmin/login', { replace: true });
             }}
             className="w-full flex items-center gap-2 px-3 py-2 text-xs text-slate-300 hover:bg-red-950/60 hover:text-red-300 rounded-lg"
@@ -1713,7 +1713,7 @@ export const SuperAdminPortal: React.FC = () => {
             <div className={`p-5 rounded-xl border space-y-4 ${cardCls}`}>
               <h1 className="text-base font-bold">Coupons &amp; Offers</h1>
               <div className="flex flex-wrap gap-2 text-xs">
-                <input value={newCouponCode} onChange={(e) => setNewCouponCode(e.target.value.toUpperCase())} placeholder="SAVE20" className={`px-3 h-9 rounded-lg border uppercase ${inputCls}`} />
+                <input value={newCouponCode} onChange={(e) => setNewCouponCode(e.target.value.toUpperCase())} placeholder="e.g. PROMO10" className={`px-3 h-9 rounded-lg border uppercase ${inputCls}`} />
                 <select value={newCouponType} onChange={(e) => setNewCouponType(e.target.value as any)} className={`px-3 h-9 rounded-lg border ${inputCls}`}>
                   <option value="PERCENT">Percent (%)</option>
                   <option value="FIXED">Fixed (₹)</option>
@@ -2174,11 +2174,11 @@ export const SuperAdminPortal: React.FC = () => {
                       confirmLabel: 'Clear Local Data',
                       danger: true,
                       onConfirm: async () => {
-                        const saToken = localStorage.getItem('bs_superadmin_token');
-                        const saUser = localStorage.getItem('bs_superadmin_user');
+                        const saToken = sessionStorage.getItem('bs_superadmin_token');
+                        const saUser = sessionStorage.getItem('bs_superadmin_user');
                         localStorage.clear();
-                        if (saToken) localStorage.setItem('bs_superadmin_token', saToken);
-                        if (saUser) localStorage.setItem('bs_superadmin_user', saUser);
+                        if (saToken) sessionStorage.setItem('bs_superadmin_token', saToken);
+                        if (saUser) sessionStorage.setItem('bs_superadmin_user', saUser);
                         sessionStorage.clear();
                         if (window.indexedDB?.databases) {
                           const dbs = await window.indexedDB.databases();
@@ -2617,7 +2617,7 @@ export const SuperAdminPortal: React.FC = () => {
                     <input
                       value={userModal.fullName}
                       onChange={(e) => setUserModal({ ...userModal, fullName: e.target.value })}
-                      placeholder="Full Name"
+                      placeholder="e.g. Full Name"
                       className={`w-full px-3 h-9 rounded-lg border ${inputCls}`}
                     />
                   </div>
@@ -2629,7 +2629,7 @@ export const SuperAdminPortal: React.FC = () => {
                         type="email"
                         value={userModal.email}
                         onChange={(e) => setUserModal({ ...userModal, email: e.target.value })}
-                        placeholder="user@company.com"
+                        placeholder="e.g. user@example.com"
                         className={`w-full px-3 h-9 rounded-lg border ${inputCls}`}
                       />
                     </div>
@@ -2638,7 +2638,7 @@ export const SuperAdminPortal: React.FC = () => {
                       <input
                         value={userModal.mobile}
                         onChange={(e) => setUserModal({ ...userModal, mobile: e.target.value })}
-                        placeholder="10-digit mobile"
+                        placeholder="e.g. 90000 00000"
                         className={`w-full px-3 h-9 rounded-lg border ${inputCls}`}
                       />
                     </div>

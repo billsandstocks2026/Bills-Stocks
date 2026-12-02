@@ -1091,7 +1091,7 @@ export const InvoicesPage: React.FC = () => {
               <Input
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="e.g. Apex Wholesale / Rajesh"
+                placeholder="e.g. Sample Customer"
                 required
               />
             </div>
@@ -1101,7 +1101,7 @@ export const InvoicesPage: React.FC = () => {
               <Input
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="e.g. 98421 54321"
+                placeholder="e.g. 90000 00000"
               />
             </div>
 
@@ -1117,7 +1117,7 @@ export const InvoicesPage: React.FC = () => {
                     else setTaxMode('intra');
                   }
                 }}
-                placeholder="33XXXXX1234X1ZX"
+                placeholder="e.g. 00XXXXX0000X0X0"
                 className="font-mono uppercase"
               />
             </div>
@@ -1127,7 +1127,7 @@ export const InvoicesPage: React.FC = () => {
               <Input
                 value={customerAddress}
                 onChange={(e) => setCustomerAddress(e.target.value)}
-                placeholder="Door No, Street, Town, District, Pincode"
+                placeholder="e.g. Door No, Street, City, Pincode"
               />
             </div>
 
@@ -1220,19 +1220,19 @@ export const InvoicesPage: React.FC = () => {
               <Input
                 value={transportName}
                 onChange={(e) => setTransportName(e.target.value)}
-                placeholder="Transporter Name (e.g. VRL Logistics)"
+                placeholder="e.g. Sample Logistics"
                 className="text-xs"
               />
               <Input
                 value={lrNumber}
                 onChange={(e) => setLrNumber(e.target.value)}
-                placeholder="LR / Bilty Number (e.g. 748291)"
+                placeholder="e.g. LR-00000"
                 className="text-xs font-mono font-bold"
               />
               <Input
                 value={vehicleNumber}
                 onChange={(e) => setVehicleNumber(e.target.value)}
-                placeholder="Vehicle No (e.g. TN 28 AB 1234)"
+                placeholder="e.g. XX 00 XX 0000"
                 className="text-xs font-mono uppercase"
               />
             </div>
@@ -1675,7 +1675,7 @@ export const InvoicesPage: React.FC = () => {
                 <Input
                   value={paymentNotes}
                   onChange={(e) => setPaymentNotes(e.target.value)}
-                  placeholder="e.g. UPI Ref 382910482019"
+                  placeholder="e.g. REF00000000"
                 />
               </div>
             </div>

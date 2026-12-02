@@ -482,7 +482,7 @@ export const CompaniesPage: React.FC = () => {
               <Input
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. BILLS & STOCKS ENTERPRISES"
+                placeholder="e.g. SAMPLE ENTERPRISES"
                 required
                 className="uppercase font-bold"
               />
@@ -495,7 +495,7 @@ export const CompaniesPage: React.FC = () => {
               <Input
                 value={formData.trade_name}
                 onChange={(e) => setFormData({ ...formData, trade_name: e.target.value })}
-                placeholder="e.g. Bills & Stocks Wholesale & Retail"
+                placeholder="e.g. Sample Trade Name"
               />
             </div>
           </div>
@@ -508,7 +508,7 @@ export const CompaniesPage: React.FC = () => {
               <Input
                 value={formData.gstin}
                 onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase() })}
-                placeholder="33ACSPV5299F1Z5"
+                placeholder="e.g. 00XXXXX0000X0X0"
                 className="font-mono uppercase"
               />
             </div>
@@ -520,7 +520,7 @@ export const CompaniesPage: React.FC = () => {
               <Input
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="+91 94431 23456"
+                placeholder="e.g. +91 90000 00000"
               />
             </div>
 
@@ -532,7 +532,7 @@ export const CompaniesPage: React.FC = () => {
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="company@gmail.com"
+                placeholder="e.g. info@example.com"
               />
             </div>
           </div>
@@ -551,7 +551,7 @@ export const CompaniesPage: React.FC = () => {
               <Input
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                placeholder="e.g. Jeermangalam, Near Checkpost"
+                placeholder="e.g. Street, Area, Landmark"
               />
             </div>
 
@@ -561,7 +561,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  placeholder="Hosur"
+                  placeholder="e.g. City"
                 />
               </div>
 
@@ -570,7 +570,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.state}
                   onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                  placeholder="Tamil Nadu"
+                  placeholder="e.g. State Name"
                 />
               </div>
 
@@ -579,7 +579,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.state_code}
                   onChange={(e) => setFormData({ ...formData, state_code: e.target.value })}
-                  placeholder="33"
+                  placeholder="e.g. 00"
                   className="font-mono text-center"
                 />
               </div>
@@ -589,7 +589,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.pincode}
                   onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
-                  placeholder="635109"
+                  placeholder="e.g. 000000"
                   className="font-mono text-center"
                 />
               </div>
@@ -609,7 +609,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.bank_name}
                   onChange={(e) => setFormData({ ...formData, bank_name: e.target.value })}
-                  placeholder="e.g. State Bank of India"
+                  placeholder="e.g. Bank Name"
                 />
               </div>
 
@@ -618,7 +618,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.bank_account_no}
                   onChange={(e) => setFormData({ ...formData, bank_account_no: e.target.value })}
-                  placeholder="e.g. 38421098451"
+                  placeholder="e.g. 00000000000"
                   className="font-mono"
                 />
               </div>
@@ -628,7 +628,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.bank_ifsc}
                   onChange={(e) => setFormData({ ...formData, bank_ifsc: e.target.value.toUpperCase() })}
-                  placeholder="SBIN0001234"
+                  placeholder="e.g. BANK0000000"
                   className="font-mono uppercase"
                 />
               </div>
@@ -638,7 +638,7 @@ export const CompaniesPage: React.FC = () => {
                 <Input
                   value={formData.upi_id}
                   onChange={(e) => setFormData({ ...formData, upi_id: e.target.value })}
-                  placeholder="9443123456@sbi"
+                  placeholder="e.g. shop@upi"
                   className="font-mono"
                 />
               </div>
@@ -653,7 +653,7 @@ export const CompaniesPage: React.FC = () => {
             <Input
               value={formData.receipt_footer}
               onChange={(e) => setFormData({ ...formData, receipt_footer: e.target.value })}
-              placeholder="e.g. Thank you for choosing us! Wishing you a bright and safe celebration."
+              placeholder="e.g. Thank you for your business!"
             />
           </div>
 

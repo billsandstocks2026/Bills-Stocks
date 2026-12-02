@@ -7,7 +7,7 @@ export const AnnouncementBanner: React.FC = () => {
   const [announcement, setAnnouncement] = useState<any>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) return;
     fetch(`${API_BASE}/announcements/active`, {
       headers: { Authorization: `Bearer ${token}` },

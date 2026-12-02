@@ -155,7 +155,7 @@ export const SignupWizardPage: React.FC = () => {
         return;
       }
 
-      localStorage.setItem('bs_access_token', data.accessToken);
+      sessionStorage.setItem('bs_access_token', data.accessToken);
       localStorage.setItem('bs_guided_tour', '1');
       localStorage.setItem(
         'crackers_billing_profile_session',
@@ -233,7 +233,7 @@ export const SignupWizardPage: React.FC = () => {
                   <input
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Karthik Raja"
+                    placeholder="e.g. Owner Name"
                     className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface"
                   />
                 </div>
@@ -242,7 +242,7 @@ export const SignupWizardPage: React.FC = () => {
                   <input
                     value={mobile}
                     onChange={(e) => setMobile(e.target.value)}
-                    placeholder="10-digit mobile"
+                    placeholder="e.g. 90000 00000"
                     maxLength={10}
                     className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface"
                   />
@@ -254,7 +254,7 @@ export const SignupWizardPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@yourshop.com"
+                  placeholder="e.g. name@example.com"
                   className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface"
                 />
               </div>
@@ -283,7 +283,7 @@ export const SignupWizardPage: React.FC = () => {
                   <input
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="e.g. Sri Lakshmi Enterprises"
+                    placeholder="e.g. Sample Enterprises"
                     className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface"
                   />
                 </div>
@@ -302,7 +302,7 @@ export const SignupWizardPage: React.FC = () => {
                   <input
                     value={gstin}
                     onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                    placeholder="29ABCDE1234F1Z5"
+                    placeholder="e.g. 00XXXXX0000X0X0"
                     maxLength={15}
                     className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface uppercase font-mono"
                   />
@@ -321,7 +321,7 @@ export const SignupWizardPage: React.FC = () => {
                 <input
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Street, Area, Landmark"
+                  placeholder="e.g. Street, Area, Landmark"
                   className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface"
                 />
               </div>
@@ -358,7 +358,7 @@ export const SignupWizardPage: React.FC = () => {
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
                     maxLength={6}
-                    placeholder="560001"
+                    placeholder="e.g. 000000"
                     className="w-full px-3 h-10 text-sm border border-border rounded-lg bg-surface"
                   />
                 </div>

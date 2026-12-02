@@ -496,7 +496,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Ramesh Kumar"
+                placeholder="e.g. Contact Name"
                 required
               />
             </div>
@@ -506,7 +506,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="e.g. Apex Traders"
+                placeholder="e.g. Sample Traders"
               />
             </div>
           </div>
@@ -540,7 +540,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="e.g. 98421 23456"
+                placeholder="e.g. 90000 00000"
                 type="tel"
                 required
               />
@@ -551,7 +551,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="client@example.com"
+                placeholder="e.g. client@example.com"
                 type="email"
               />
             </div>
@@ -561,7 +561,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={gstin}
                 onChange={(e) => setGstin(e.target.value)}
-                placeholder="e.g. 33AAAAA0000A1Z5"
+                placeholder="e.g. 00XXXXX0000X0X0"
                 className="font-mono uppercase"
               />
             </div>
@@ -573,7 +573,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Shop door no, street, landmark"
+                placeholder="e.g. Door No, Street, Landmark"
               />
             </div>
 
@@ -582,7 +582,7 @@ export const ClientsPage: React.FC = () => {
               <Input
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Hosur / Sivakasi / Bangalore"
+                placeholder="e.g. City Name"
               />
             </div>
           </div>
@@ -590,12 +590,12 @@ export const ClientsPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-semibold text-text mb-1">State</label>
-              <Input value={stateName} onChange={(e) => setStateName(e.target.value)} placeholder="Tamil Nadu" />
+              <Input value={stateName} onChange={(e) => setStateName(e.target.value)} placeholder="e.g. State Name" />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-text mb-1">Pincode</label>
-              <Input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="635109" />
+              <Input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="e.g. 000000" />
             </div>
 
             <div>

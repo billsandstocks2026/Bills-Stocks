@@ -255,7 +255,7 @@ export const ContactPage: React.FC = () => {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Full name"
+              placeholder="e.g. Full Name"
               className="w-full px-3 h-10 rounded-lg border border-slate-300 bg-white text-sm"
             />
           </div>
@@ -266,7 +266,7 @@ export const ContactPage: React.FC = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder="e.g. name@example.com"
               className="w-full px-3 h-10 rounded-lg border border-slate-300 bg-white text-sm"
             />
           </div>
@@ -275,7 +275,7 @@ export const ContactPage: React.FC = () => {
             <input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+91 98765 43210"
+              placeholder="e.g. +91 90000 00000"
               className="w-full px-3 h-10 rounded-lg border border-slate-300 bg-white text-sm"
             />
           </div>

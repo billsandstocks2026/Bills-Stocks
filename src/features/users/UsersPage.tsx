@@ -70,7 +70,7 @@ export const UsersPage: React.FC = () => {
   const loadProfiles = async () => {
     setLoading(true);
     try {
-      const saasToken = localStorage.getItem('bs_access_token');
+      const saasToken = sessionStorage.getItem('bs_access_token');
       if (saasToken && navigator.onLine) {
         try {
           const res = await apiFetch('/users');
@@ -132,7 +132,7 @@ export const UsersPage: React.FC = () => {
     const cleanEmail = createData.email.trim().toLowerCase();
     const cleanName = createData.full_name.trim();
     let assignedId = generateUUID();
-    const saasToken = localStorage.getItem('bs_access_token');
+    const saasToken = sessionStorage.getItem('bs_access_token');
 
     if (saasToken && navigator.onLine) {
       if (createData.password.length < 8) {
@@ -265,7 +265,7 @@ export const UsersPage: React.FC = () => {
       company_name: matchedCompany?.name || undefined,
     };
 
-    const saasToken = localStorage.getItem('bs_access_token');
+    const saasToken = sessionStorage.getItem('bs_access_token');
     if (saasToken && navigator.onLine) {
       if (editFormData.new_password.trim() && editFormData.new_password.trim().length < 8) {
         toast('New password must be at least 8 characters', 'error');
@@ -353,7 +353,7 @@ export const UsersPage: React.FC = () => {
       return;
     }
 
-    const saasToken = localStorage.getItem('bs_access_token');
+    const saasToken = sessionStorage.getItem('bs_access_token');
     if (saasToken && navigator.onLine) {
       try {
         const res = await apiFetch(`/users/${roleChangeUser.id}`, {
@@ -398,7 +398,7 @@ export const UsersPage: React.FC = () => {
     }
 
     const nextState = !confirmToggleUser.is_active;
-    const saasToken = localStorage.getItem('bs_access_token');
+    const saasToken = sessionStorage.getItem('bs_access_token');
     if (saasToken && navigator.onLine) {
       try {
         const res = await apiFetch(`/users/${confirmToggleUser.id}`, {
@@ -447,7 +447,7 @@ export const UsersPage: React.FC = () => {
     setSubmitting(true);
     try {
 
-    const saasToken = localStorage.getItem('bs_access_token');
+    const saasToken = sessionStorage.getItem('bs_access_token');
     if (saasToken && navigator.onLine) {
       if (newPassword.trim().length < 8) {
         toast('Password must be at least 8 characters', 'error');
@@ -666,7 +666,7 @@ export const UsersPage: React.FC = () => {
             label="Full Name"
             value={createData.full_name}
             onChange={(e) => setCreateData({ ...createData, full_name: e.target.value })}
-            placeholder="Karthik Pandian"
+            placeholder="e.g. Staff Name"
             required
             autoFocus
           />
@@ -676,7 +676,7 @@ export const UsersPage: React.FC = () => {
             type="email"
             value={createData.email}
             onChange={(e) => setCreateData({ ...createData, email: e.target.value })}
-            placeholder="staff@billsandstocks.com"
+            placeholder="e.g. staff@example.com"
             required
           />
 
@@ -746,7 +746,7 @@ export const UsersPage: React.FC = () => {
               label="Full Name"
               value={editFormData.full_name}
               onChange={(e) => setEditFormData({ ...editFormData, full_name: e.target.value })}
-              placeholder="e.g. Karthik Pandian"
+              placeholder="e.g. Staff Name"
               required
               autoFocus
             />
@@ -756,7 +756,7 @@ export const UsersPage: React.FC = () => {
               type="email"
               value={editFormData.email}
               onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-              placeholder="e.g. staff@billsandstocks.com"
+              placeholder="e.g. staff@example.com"
               required
             />
 

@@ -348,14 +348,31 @@ export const LandingPage: React.FC = () => {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
-            aria-label="Toggle Menu"
-          >
-            {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
+          <div className="flex items-center gap-2 md:hidden shrink-0">
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold"
+              >
+                Open App
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                className="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold"
+              >
+                Login
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+              aria-label="Toggle Menu"
+            >
+              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
@@ -417,31 +434,31 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-16 md:py-24 px-4 sm:px-6 bg-gradient-to-b from-blue-50/80 via-white to-slate-50 border-b border-slate-200/80">
+      <section className="relative overflow-hidden py-10 sm:py-16 md:py-24 px-4 sm:px-6 bg-gradient-to-b from-blue-50/80 via-white to-slate-50 border-b border-slate-200/80">
         <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-indigo-400/10 blur-3xl pointer-events-none" />
 
-        <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-6 animate-fade-up">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/10 border border-blue-600/20 text-xs font-bold text-blue-700">
-              <Sparkles size={14} className="text-blue-600" />
+        <div className="relative max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-5 sm:space-y-6 animate-fade-up text-center lg:text-left flex flex-col items-center lg:items-start">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600/10 border border-blue-600/20 text-[11px] sm:text-xs font-bold text-blue-700">
+              <Sparkles size={14} className="text-blue-600 shrink-0" />
               <span>14-Day Free Trial • No Credit Card Required</span>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.1] text-slate-900">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight leading-[1.12] text-slate-900">
               Smart GST Billing &amp; Stock Control for{' '}
               <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 bg-clip-text text-transparent">
                 Every Indian Business
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-lg text-slate-600 leading-relaxed max-w-xl">
               <strong>Bills &amp; Stocks</strong> automatically shapes itself around your business category —
               Retail, Grocery, Pharmacy, Electrical, Textile, Wholesale, or Manufacturing. Print 80mm thermal
               bills offline, track live stock, and file GST with confidence.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               <Link
                 to="/signup"
                 className="px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5"
@@ -457,7 +474,7 @@ export const LandingPage: React.FC = () => {
               </a>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 text-xs font-medium text-slate-600">
+            <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs font-medium text-slate-600 justify-items-center lg:justify-items-start">
               <div className="flex items-center gap-1.5">
                 <WifiOff size={15} className="text-blue-600 shrink-0" />
                 <span>Offline Ready</span>
@@ -479,40 +496,40 @@ export const LandingPage: React.FC = () => {
 
           {/* Floating Interactive Software Preview */}
           <div className="lg:col-span-6 animate-float">
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xl shadow-slate-900/10 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  <span className="ml-2 text-xs font-mono text-slate-400">billsandstocks.app/dashboard</span>
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-6 shadow-2xl shadow-slate-900/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-400 shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+                  <span className="ml-1.5 text-[11px] sm:text-xs font-mono text-slate-400 truncate">billsandstocks.app/dashboard</span>
                 </div>
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                <span className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold shrink-0">
                   ● Live Cloud Sync
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Today&apos;s Sales</div>
-                  <div className="font-display text-lg font-extrabold text-slate-900 mt-0.5">₹48,920</div>
-                  <div className="text-[10px] font-semibold text-emerald-600 mt-0.5">+18.4% vs yesterday</div>
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                <div className="p-2.5 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
+                  <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-500">Today&apos;s Sales</div>
+                  <div className="font-display text-sm sm:text-lg font-extrabold text-slate-900 mt-0.5">₹48,920</div>
+                  <div className="text-[9px] sm:text-[10px] font-semibold text-emerald-600 mt-0.5">+18.4%</div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">GST Summary</div>
-                  <div className="font-display text-lg font-extrabold text-slate-900 mt-0.5">₹7,462</div>
-                  <div className="text-[10px] font-semibold text-blue-600 mt-0.5">CGST + SGST Ready</div>
+                <div className="p-2.5 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
+                  <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-500">GST Summary</div>
+                  <div className="font-display text-sm sm:text-lg font-extrabold text-slate-900 mt-0.5">₹7,462</div>
+                  <div className="text-[9px] sm:text-[10px] font-semibold text-blue-600 mt-0.5">CGST + SGST</div>
                 </div>
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Stock Alerts</div>
-                  <div className="font-display text-lg font-extrabold text-amber-600 mt-0.5">4 Items</div>
-                  <div className="text-[10px] font-semibold text-slate-500 mt-0.5">Auto PO Ready</div>
+                <div className="p-2.5 sm:p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 transition-transform hover:-translate-y-0.5">
+                  <div className="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-500">Stock Alerts</div>
+                  <div className="font-display text-sm sm:text-lg font-extrabold text-amber-600 mt-0.5">4 Items</div>
+                  <div className="text-[9px] sm:text-[10px] font-semibold text-slate-500 mt-0.5">Auto PO Ready</div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800">Test Category Auto-Configuration:</span>
+              <div className="p-3.5 sm:p-4 rounded-xl bg-blue-50/50 border border-blue-100 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                  <span className="font-bold text-slate-800">Category Auto-Configuration:</span>
                   <span className="text-[11px] text-blue-700 font-bold">{activePreview.name}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -551,9 +568,9 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* About Bills & Stocks */}
-      <section id="about" className="py-16 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-4">
+      <section id="about" className="py-12 sm:py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-4 text-center lg:text-left">
             <span className="text-xs font-extrabold uppercase tracking-widest text-blue-600">About the Software</span>
             <h2 className="font-display text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
               Built for Real Indian Shops, Distributors &amp; Multi-Branch Chains
@@ -602,20 +619,20 @@ export const LandingPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2 mb-8">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center gap-2 mb-8">
             {APP_SHOWCASE_TABS.map((t, idx) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setShowcaseTab(idx)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-all ${
+                className={`px-3 sm:px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-all ${
                   showcaseTab === idx
                     ? 'bg-blue-600 text-white shadow-md shadow-blue-600/20 -translate-y-0.5'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
                 }`}
               >
                 {t.icon}
-                <span>{t.label}</span>
+                <span className="truncate">{t.label}</span>
               </button>
             ))}
           </div>
@@ -765,19 +782,19 @@ export const LandingPage: React.FC = () => {
 
         {/* Billing Cycle Toggle */}
         <div className="flex justify-center mb-10">
-          <div className="inline-flex flex-wrap justify-center p-1 rounded-xl bg-slate-200/70 border border-slate-200 text-xs font-bold gap-1">
+          <div className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex p-1 rounded-xl bg-slate-200/70 border border-slate-200 text-[11px] sm:text-xs font-bold gap-1">
             {(
               [
                 ['MONTHLY', 'Monthly'],
-                ['YEARLY', 'Yearly (Save 17%)'],
-                ['ONE_TIME', 'One-Time Licence'],
+                ['YEARLY', 'Yearly (-17%)'],
+                ['ONE_TIME', 'One-Time'],
               ] as const
             ).map(([cycle, label]) => (
               <button
                 key={cycle}
                 type="button"
                 onClick={() => setBillingCycle(cycle)}
-                className={`px-4 py-2 rounded-lg transition-all ${
+                className={`px-2 sm:px-4 py-2 rounded-lg transition-all text-center truncate ${
                   billingCycle === cycle
                     ? 'bg-white text-blue-700 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900'
@@ -1018,9 +1035,9 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto py-10 px-4 sm:px-6 border-t border-slate-200 bg-slate-950 text-xs text-slate-400">
+      <footer className="mt-auto py-10 px-4 sm:px-6 border-t border-slate-200 bg-slate-950 text-xs text-slate-400 text-center md:text-left">
         <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
-          <div className="space-y-3 md:col-span-2">
+          <div className="space-y-3 md:col-span-2 flex flex-col items-center md:items-start">
             <div className="inline-block rounded-xl bg-white/95 px-3 py-1.5">
               <VnaLogo size="sm" />
             </div>

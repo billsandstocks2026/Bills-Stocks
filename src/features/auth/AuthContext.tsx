@@ -36,9 +36,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     async function restoreSession() {
       try {
-        // 0. If logged in via SaaS backend JWT, restore session immediately
-        const saasToken = localStorage.getItem('bs_access_token');
-        const saasCached = localStorage.getItem(SESSION_STORAGE_KEY);
+        // Clear any legacy persistent localStorage auth tokens so sessions are strictly per-session
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('bs_access_token');
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+          localStorage.removeItem('bs_superadmin_token');
+          localStorage.removeItem('bs_superadmin_user');
+        }
+
+        // 0. If logged in via SaaS backend JWT in this session, restore session immediately
+        const saasToken = sessionStorage.getItem('bs_access_token');
+        const saasCached = sessionStorage.getItem(SESSION_STORAGE_KEY);
         if (saasToken && saasCached) {
           try {
             const parsed = JSON.parse(saasCached);
@@ -68,23 +76,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 email: session.user.email || profile.email,
               };
               setUser(fullProfile);
-              localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(fullProfile));
+              sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(fullProfile));
               await db.profiles.put(fullProfile);
               return;
             } else {
               await supabase.auth.signOut();
-              localStorage.removeItem(SESSION_STORAGE_KEY);
+              sessionStorage.removeItem(SESSION_STORAGE_KEY);
               setUser(null);
               return;
             }
           } else {
             // No active cloud session: remove any stale demo session
-            const localCached = localStorage.getItem(SESSION_STORAGE_KEY);
+            const localCached = sessionStorage.getItem(SESSION_STORAGE_KEY);
             if (localCached) {
               try {
                 const parsed = JSON.parse(localCached);
                 if (parsed.id?.startsWith('00000000') || parsed.email?.includes('.local')) {
-                  localStorage.removeItem(SESSION_STORAGE_KEY);
+                  sessionStorage.removeItem(SESSION_STORAGE_KEY);
                   setUser(null);
                   return;
                 }
@@ -96,7 +104,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         // 2. Offline fallback when internet is completely unavailable
-        const localCached = localStorage.getItem(SESSION_STORAGE_KEY);
+        const localCached = sessionStorage.getItem(SESSION_STORAGE_KEY);
         if (localCached) {
           try {
             const parsed = JSON.parse(localCached);
@@ -108,7 +116,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }
             }
           } catch {}
-          localStorage.removeItem(SESSION_STORAGE_KEY);
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
         }
         setUser(null);
       } catch (err) {
@@ -123,12 +131,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Listen to Supabase auth changes (only when NOT using Multi-Tenant SaaS JWT)
     if (isConfigured) {
       const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (localStorage.getItem('bs_access_token')) {
+        if (sessionStorage.getItem('bs_access_token')) {
           return;
         }
         if (event === 'SIGNED_OUT') {
           setUser(null);
-          localStorage.removeItem(SESSION_STORAGE_KEY);
+          sessionStorage.removeItem(SESSION_STORAGE_KEY);
         } else if (session?.user) {
           const { data: profile } = await supabase
             .from('profiles')
@@ -145,7 +153,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               email: session.user.email,
             };
             setUser(p);
-            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(p));
+            sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(p));
             await db.profiles.put(p);
           } else {
             // Self-heal profile if missing in public.profiles
@@ -159,7 +167,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               email: session.user.email,
             };
             setUser(p);
-            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(p));
+            sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(p));
             await db.profiles.put(p);
             try {
               await supabase.from('profiles').upsert({
@@ -245,7 +253,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return { error: 'This user account is deactivated. Contact an administrator.' };
         }
         setUser(localProfile);
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
         return { user: localProfile };
       }
       if (isLocalDemoAccount) {
@@ -262,7 +270,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const localProfile = await findLocalProfile(trimmedEmail);
       if (localProfile && localProfile.is_active && !navigator.onLine) {
         setUser(localProfile);
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
         return { user: localProfile };
       }
     }
@@ -285,8 +293,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             role: mapSaasRoleToLegacy(data.user.role),
             is_active: true,
           };
-          localStorage.setItem('bs_access_token', data.accessToken);
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(saasProfile));
+          sessionStorage.setItem('bs_access_token', data.accessToken);
+          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(saasProfile));
           if (isConfigured) {
             await supabase.auth.signOut().catch(() => {});
           }
@@ -327,7 +335,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             password === 'Admin@123')
         ) {
           setUser(localProfile);
-          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
+          sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(localProfile));
           return { user: localProfile };
         }
 
@@ -372,7 +380,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         setUser(fallbackProfile);
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(fallbackProfile));
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(fallbackProfile));
         await db.profiles.put(fallbackProfile);
         return { user: fallbackProfile };
       }
@@ -391,7 +399,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       setUser(activeProfile);
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeProfile));
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(activeProfile));
       await db.profiles.put(activeProfile);
 
       return { user: activeProfile };
@@ -407,6 +415,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } finally {
       setUser(null);
+      sessionStorage.removeItem('bs_access_token');
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem('bs_access_token');
       localStorage.removeItem(SESSION_STORAGE_KEY);
     }
@@ -416,7 +426,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const existing = await db.profiles.where('role').equals(targetRole).first();
     if (existing) {
       setUser(existing);
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(existing));
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(existing));
     }
   };
 

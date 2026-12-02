@@ -86,7 +86,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [trialDaysLeft] = useState<number | null>(14);
 
   const refreshModules = useCallback(async () => {
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) return;
     try {
       const res = await apiFetch('/tenant/modules');
@@ -129,7 +129,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
 
   const toggleOptionalModule = useCallback(async (moduleKey: string, enabled: boolean) => {
-    const token = localStorage.getItem('bs_access_token');
+    const token = sessionStorage.getItem('bs_access_token');
     if (!token) {
       setEnabledModules((prev) => ({ ...prev, [moduleKey]: enabled }));
       return {};

@@ -2176,7 +2176,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <label className="block text-text-muted mb-1 font-semibold">Full Name *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Rahul Sharma"
+                  placeholder="e.g. User Name"
                   value={userForm.full_name}
                   onChange={(e) => setUserForm({ ...userForm, full_name: e.target.value })}
                   className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none focus:ring-1 focus:ring-primary"
@@ -2188,7 +2188,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <label className="block text-text-muted mb-1 font-semibold">Email Address *</label>
                 <input
                   type="email"
-                  placeholder="user@billsandstocks.com"
+                  placeholder="e.g. user@example.com"
                   value={userForm.email}
                   onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
                   className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none focus:ring-1 focus:ring-primary"
@@ -2201,7 +2201,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Phone Number</label>
                   <input
                     type="text"
-                    placeholder="+91 98765 43210"
+                    placeholder="e.g. +91 90000 00000"
                     value={userForm.phone}
                     onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2275,7 +2275,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Contact / Person Name *</label>
                   <input
                     type="text"
-                    placeholder="e.g. Ramesh Kumar"
+                    placeholder="e.g. Contact Name"
                     value={clientForm.name}
                     onChange={(e) => setClientForm({ ...clientForm, name: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text font-bold focus:outline-none"
@@ -2287,7 +2287,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Company / Trading Name</label>
                   <input
                     type="text"
-                    placeholder="e.g. Sri Krishna Agency"
+                    placeholder="e.g. Sample Agency"
                     value={clientForm.company_name}
                     onChange={(e) => setClientForm({ ...clientForm, company_name: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2326,7 +2326,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Phone Number *</label>
                   <input
                     type="text"
-                    placeholder="+91 98765 43210"
+                    placeholder="e.g. +91 90000 00000"
                     value={clientForm.phone}
                     onChange={(e) => setClientForm({ ...clientForm, phone: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2338,7 +2338,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Email Address</label>
                   <input
                     type="email"
-                    placeholder="buyer@client.com"
+                    placeholder="e.g. buyer@example.com"
                     value={clientForm.email}
                     onChange={(e) => setClientForm({ ...clientForm, email: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2351,7 +2351,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">GSTIN</label>
                   <input
                     type="text"
-                    placeholder="33AABCT0000A1Z5"
+                    placeholder="e.g. 00XXXXX0000X0X0"
                     value={clientForm.gstin}
                     onChange={(e) => setClientForm({ ...clientForm, gstin: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 font-mono uppercase text-text focus:outline-none"
@@ -2362,7 +2362,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">City</label>
                   <input
                     type="text"
-                    placeholder="City"
+                    placeholder="e.g. City"
                     value={clientForm.city}
                     onChange={(e) => setClientForm({ ...clientForm, city: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2667,7 +2667,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <label className="block text-text-muted mb-1 font-semibold">Reference Notes / UTR</label>
                 <input
                   type="text"
-                  placeholder="e.g. UTR #9928172635 or Verified by staff"
+                  placeholder="e.g. UTR #0000000000"
                   value={paymentForm.reference_notes}
                   onChange={(e) => setPaymentForm({ ...paymentForm, reference_notes: e.target.value })}
                   className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2708,7 +2708,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <label className="block text-text-muted mb-1 font-semibold">Store / Business Name *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Balaji Mega Mart"
+                  placeholder="e.g. Sample Store"
                   value={tenantForm.business_name}
                   onChange={(e) => setTenantForm({ ...tenantForm, business_name: e.target.value })}
                   className="w-full bg-background border border-border rounded-xl p-2.5 text-text font-bold focus:outline-none"
@@ -2721,7 +2721,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Owner Name</label>
                   <input
                     type="text"
-                    placeholder="Owner Name"
+                    placeholder="e.g. Owner Name"
                     value={tenantForm.owner_name}
                     onChange={(e) => setTenantForm({ ...tenantForm, owner_name: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2731,7 +2731,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">Phone Number</label>
                   <input
                     type="text"
-                    placeholder="+91 98765 43210"
+                    placeholder="e.g. +91 90000 00000"
                     value={tenantForm.phone}
                     onChange={(e) => setTenantForm({ ...tenantForm, phone: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2743,7 +2743,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <label className="block text-text-muted mb-1 font-semibold">Owner Email * (Login credential)</label>
                 <input
                   type="email"
-                  placeholder="owner@balajistore.in"
+                  placeholder="e.g. owner@example.com"
                   value={tenantForm.email}
                   onChange={(e) => setTenantForm({ ...tenantForm, email: e.target.value })}
                   className="w-full bg-background border border-border rounded-xl p-2.5 text-text focus:outline-none"
@@ -2756,7 +2756,7 @@ export const SuperAdminDashboard: React.FC = () => {
                   <label className="block text-text-muted mb-1 font-semibold">GSTIN</label>
                   <input
                     type="text"
-                    placeholder="33AAAAA0000A1Z5"
+                    placeholder="e.g. 00XXXXX0000X0X0"
                     value={tenantForm.gstin}
                     onChange={(e) => setTenantForm({ ...tenantForm, gstin: e.target.value })}
                     className="w-full bg-background border border-border rounded-xl p-2.5 font-mono uppercase text-text focus:outline-none"
@@ -2812,7 +2812,7 @@ export const SuperAdminDashboard: React.FC = () => {
                 <label className="block text-text-muted mb-1 font-semibold">Coupon Code *</label>
                 <input
                   type="text"
-                  placeholder="e.g. SAVE20"
+                  placeholder="e.g. PROMO10"
                   value={couponForm.code}
                   disabled={Boolean(editingCoupon)}
                   onChange={(e) => setCouponForm({ ...couponForm, code: e.target.value })}

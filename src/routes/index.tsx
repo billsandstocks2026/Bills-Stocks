@@ -19,7 +19,7 @@ import { ProductsPage } from '@/features/products/ProductsPage';
 import { BrandsPage } from '@/features/brands/BrandsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { ForbiddenPage } from '@/components/ForbiddenPage';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { LogoLoader } from '@/components/LogoLoader';
 import { canViewAnalytics } from '@/lib/permissions';
 import { useSubscription } from '@/features/subscription/SubscriptionContext';
 
@@ -73,12 +73,7 @@ const SupportHelpPage = lazy(() =>
   import('@/features/business/SupportHelpPage').then((m) => ({ default: m.SupportHelpPage }))
 );
 
-const LazyFallback = () => (
-  <div className="space-y-4 p-4">
-    <Skeleton className="h-10 w-48" />
-    <Skeleton className="h-64 w-full" />
-  </div>
-);
+const LazyFallback = () => <LogoLoader message="Loading workspace..." />;
 
 // Auth Route Guard
 const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -86,11 +81,7 @@ const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-text-muted text-sm">
-        Loading session...
-      </div>
-    );
+    return <LogoLoader fullScreen message="Verifying session..." />;
   }
 
   if (!user) {
@@ -151,11 +142,7 @@ export const AppRoutes: React.FC = () => {
   const RootHome = () => {
     const location = useLocation();
     if (loading) {
-      return (
-        <div className="min-h-screen flex items-center justify-center bg-background text-text-muted text-sm">
-          Loading...
-        </div>
-      );
+      return <LogoLoader fullScreen message="Preparing Bills & Stocks..." />;
     }
     if (location.pathname === '/') {
       return <LandingPage />;

@@ -246,7 +246,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
               maxLength={10}
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-              placeholder="e.g. 98421 23456"
+              placeholder="e.g. 90000 00000"
               className="flex-1 min-h-[42px] px-3 py-2 text-base font-mono bg-surface text-text border border-border rounded focus:outline-none focus:ring-2 focus:ring-emerald-500"
               autoFocus
             />
