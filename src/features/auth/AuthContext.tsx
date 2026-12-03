@@ -225,6 +225,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await db.profiles.put(saasProfile);
         await bootstrapTenantWorkspace(data.accessToken);
         setUser(saasProfile);
+        window.dispatchEvent(new Event('bs-auth-changed'));
         return { user: saasProfile };
       }
       if (res.status === 401 || res.status === 403 || res.status === 400) {
@@ -336,6 +337,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       sessionStorage.removeItem(SESSION_STORAGE_KEY);
       localStorage.removeItem('bs_access_token');
       localStorage.removeItem(SESSION_STORAGE_KEY);
+      window.dispatchEvent(new Event('bs-auth-changed'));
     }
   };
 

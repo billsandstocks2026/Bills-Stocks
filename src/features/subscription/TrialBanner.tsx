@@ -30,17 +30,30 @@ export const TrialBanner: React.FC = () => {
   }
 
   if (status === 'TRIALING' && trialDaysLeft !== null) {
+    const isUrgent = trialDaysLeft <= 3;
+    const daysText =
+      trialDaysLeft === 0
+        ? 'Trial ends today'
+        : trialDaysLeft === 1
+        ? '1 day left'
+        : `${trialDaysLeft} days left`;
     return (
-      <div className="bg-accent text-white px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
+      <div
+        className={`${
+          isUrgent ? 'bg-amber-600' : 'bg-accent'
+        } text-white px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2`}
+      >
         <div className="flex items-center gap-2">
-          <Clock size={14} />
+          <Clock size={14} className="shrink-0" />
           <span>
-            <strong>{trialDaysLeft} days left</strong> in your {planName} free trial
+            <strong>{daysText}</strong> in your {planName} 14-day free trial
           </span>
         </div>
         <Link
           to="/plan"
-          className="px-2.5 py-0.5 rounded bg-white text-accent font-semibold hover:bg-white/90 flex items-center gap-1"
+          className={`px-2.5 py-0.5 rounded bg-white ${
+            isUrgent ? 'text-amber-700' : 'text-accent'
+          } font-semibold hover:bg-white/90 flex items-center gap-1`}
         >
           <span>Upgrade</span>
           <ArrowUpRight size={13} />

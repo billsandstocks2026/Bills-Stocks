@@ -83,11 +83,22 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [planCode, setPlanCode] = useState<string>('business');
   const [status, setStatus] = useState<string>('TRIALING');
   const [isReadOnly, setIsReadOnly] = useState<boolean>(false);
-  const [trialDaysLeft] = useState<number | null>(14);
+  const [trialDaysLeft, setTrialDaysLeft] = useState<number | null>(null);
+  const [trialEnd, setTrialEnd] = useState<string | null>(null);
+
+  const computeLiveDaysLeft = (endIso?: string | null): number | null => {
+    if (!endIso) return null;
+    const ms = new Date(endIso).getTime() - Date.now();
+    return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
+  };
 
   const refreshModules = useCallback(async () => {
     const token = sessionStorage.getItem('bs_access_token');
-    if (!token) return;
+    if (!token) {
+      setTrialDaysLeft(null);
+      setTrialEnd(null);
+      return;
+    }
     try {
       const res = await apiFetch('/tenant/modules');
       if (!res.ok) return;
@@ -99,6 +110,16 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (data.planCode) setPlanCode(data.planCode);
       if (data.tenantStatus) setStatus(data.tenantStatus);
       if (typeof data.isReadOnly === 'boolean') setIsReadOnly(data.isReadOnly);
+      if (data.trialEnd) {
+        setTrialEnd(data.trialEnd);
+        setTrialDaysLeft(computeLiveDaysLeft(data.trialEnd));
+      } else if (typeof data.trialDaysLeft === 'number') {
+        setTrialDaysLeft(data.trialDaysLeft);
+      }
+      if (data.isTrialExpired) {
+        setStatus('EXPIRED');
+        setIsReadOnly(true);
+      }
     } catch {
       // Offline fallback keeps cached/default modules
     }
@@ -110,8 +131,15 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       refreshModules();
     };
     window.addEventListener('bs-auth-changed', handler);
-    return () => window.removeEventListener('bs-auth-changed', handler);
-  }, [refreshModules]);
+    // Keep daily countdown fresh if tab stays open across midnight
+    const interval = window.setInterval(() => {
+      setTrialDaysLeft((prev) => (trialEnd ? computeLiveDaysLeft(trialEnd) : prev));
+    }, 60 * 60 * 1000);
+    return () => {
+      window.removeEventListener('bs-auth-changed', handler);
+      window.clearInterval(interval);
+    };
+  }, [refreshModules, trialEnd]);
 
   const isModuleEnabled = useCallback(
     (moduleKey: string) => enabledModules[moduleKey] !== false,

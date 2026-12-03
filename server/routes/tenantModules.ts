@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma.js';
+import { computeTrialState } from '../lib/catalog.js';
 import { resolveTenantModules } from '../lib/modules.js';
 import {
   authenticate,
@@ -14,11 +15,24 @@ export const tenantModulesRouter = Router();
 tenantModulesRouter.use(authenticate, requireTenantScope);
 
 tenantModulesRouter.get('/', async (req: AuthenticatedRequest, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
   const resolved = await resolveTenantModules(req.tenantId!);
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: req.tenantId! },
+    select: { status: true, trialStart: true, trialEnd: true },
+  });
+  const trialState = tenant
+    ? computeTrialState(tenant.status, tenant.trialEnd)
+    : { daysLeft: 14, isTrialExpired: false, isReadOnly: Boolean(req.tenantReadOnly) };
+
   res.json({
     ...resolved,
-    tenantStatus: req.tenantStatus,
-    isReadOnly: Boolean(req.tenantReadOnly),
+    tenantStatus: tenant?.status || req.tenantStatus,
+    trialStart: tenant?.trialStart || null,
+    trialEnd: tenant?.trialEnd || null,
+    trialDaysLeft: trialState.daysLeft,
+    isTrialExpired: trialState.isTrialExpired,
+    isReadOnly: trialState.isReadOnly,
   });
 });
 
